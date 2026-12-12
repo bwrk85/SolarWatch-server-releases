@@ -474,4 +474,52 @@ same folder): the stored passwords in the database can't be read without it.
 | Alpha ESS refuses the key | The developer ID and secret come from open.alphaess.com, and the system has to be added there with its serial and check code. AlphaCloud allows one call every 10 seconds per system. |
 | Tesla Fleet API says the app isn't registered | Tesla fetches `https://<domain>/.well-known/appspecific/com.tesla.3p.public-key.pem` when you tap Register with Tesla. The server serves the key pasted in Settings there without the API key; with Cloudflare Access, add a Bypass policy for that path. |
 | Fronius doesn't answer | Your Docker host must reach the inverter on HTTP port 80 (test with `curl http://<ip>/solar_api/v1/GetPowerFlowRealtimeData.fcgi` from the Docker host). On a GEN24, switch on Solar API in its web page under Communication. |
-| GoodWe on the home network doesn't answer | Your Docker host must reach the inverter's dongle on UDP port 8899 (or TCP 502 if you chose Modbus TCP). Docker's default bridge network is fine for this. Check the inverter type matches the model, and that no other app is polling the dongle very often. |
+| GoodWe on the home network doesn't answer | Your Docker host must reach the inverter's dongle on UDP port 8899 (or TCP 502 if you chose Modbus TCP). Docker's default bridge network is fine for this. Newer Wi-Fi/LAN Kit 2.0 dongles and ESA inverters often only answer Modbus TCP, and it must be switched on first in the SolarGo app (connect over Bluetooth, then the communication settings). `Connected to …, but it sent no Modbus answer` means the network is fine and Modbus TCP is off, or another app holds the connection. Check the inverter type matches the model. See [Checking the server can reach a device](#checking-the-server-can-reach-a-device). |
+
+### Checking the server can reach a device
+
+Devices read on your home network (inverters, dongles, chargers) are reached
+from inside the container. Its log says which kind of failure it is:
+
+- `Could not reach <ip>:<port> (nothing answered …)` or `(no route to host)`:
+  the packets aren't getting there. Check the address and the routes below.
+- `Could not reach <ip>:<port> (Connection refused)`: something is at that
+  address but the port is closed. Modbus TCP is off or on another port.
+- `Connected to <ip>:<port>, but it sent no Modbus answer`: the network is
+  fine. The device needs Modbus TCP switched on, a different device address
+  (unit ID), or another app is holding its only connection.
+
+To test from the container itself (replace the address and port; the image
+has `bash` and `curl` but not `nc` or `ping`):
+
+```sh
+# TCP: prints "open" if the port accepts a connection
+docker exec solarwatch-server bash -c 'timeout 5 bash -c "</dev/tcp/192.168.1.50/502" && echo open || echo closed'
+# The same from the Docker host, to compare
+nc -vz 192.168.1.50 502
+```
+
+If the host reaches the device but the container doesn't, a Docker network is
+probably using the same addresses as your home network, so Docker sends that
+traffic to its own network instead of your router. Docker hands out
+172.17.0.0/16 to 172.31.0.0/16 and then 192.168.x.0/20 ranges, so this
+mostly bites home networks in 172.16.0.0/12 or 192.168.x.x. On the Docker
+host:
+
+```sh
+ip route get 192.168.1.50          # should leave by your LAN interface (eth0, enp…), not br-… or docker0
+ip route | grep -E 'docker0|br-'   # the ranges Docker networks use
+docker network inspect solarwatch --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+```
+
+To fix a clash, either:
+
+- Remove or recreate the clashing Docker network (`docker network ls`, then
+  `docker network inspect <name>`), and stop Docker reusing that range by
+  setting `default-address-pools` in `/etc/docker/daemon.json`, for example
+  `{"default-address-pools":[{"base":"10.200.0.0/16","size":24}]}`, then
+  restart Docker and recreate the stacks; or
+- Run the server on the host's network: in the stack replace `ports:` and
+  `networks:` with `network_mode: host`. The server then answers on port 8080
+  of the host (set `SW_PORT` to change it), and cloudflared has to reach it at
+  the host's address instead of by container name.
