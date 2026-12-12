@@ -25,9 +25,9 @@ SolarWatch app ──HTTPS──▶ Cloudflare (Access checks the service token)
                cloudflared container on your Docker host
                               │  http, inside your network
                               ▼
-               solarwatch-server container :8080 ──▶ GoodWe SEMS+, Zappi, SolarEdge,
-                       │                              FoxESS cloud, and local Modbus
-                       ▼                              inverters on your home network
+               solarwatch-server container :8080 ──▶ your inverters, batteries and
+                       │                              chargers on your home network,
+                       ▼                              and their cloud accounts
              data folder (database, logs, backups)
 ```
 
@@ -337,7 +337,8 @@ hands polling over to it. Switching it off copies everything back.
 
 Or, without the app, use the app's settings backup:
 
-1. In the app: **Settings > Backup > Export**, with a passphrase.
+1. In the app: **Settings > SolarWatch server > Back up and restore > Back up
+   settings**, choose a passphrase and save the file on the phone.
 2. Send that file to the server:
 
 ```sh
@@ -411,7 +412,10 @@ up once:
 When the app and the server both have updates, the app updates the server
 first and waits until Portainer reports the new container **healthy** (the
 health check in the compose file), then installs its own update. Once the new
-container is healthy, the server deletes the old image from your Docker host. Keep the
+container is healthy, the server deletes old SolarWatch server images from your Docker
+host: every untagged one that no container uses, which also clears any left by
+earlier updates. It checks this each time it starts. Turn this off in the app under
+**Settings > App updates > SolarWatch server > Remove old server images** if you'd rather keep them. Keep the
 health check in the stack: without it the app only waits for the server to
 answer.
 
@@ -492,7 +496,8 @@ The server writes two logs into `logs/` in the data folder
 - `app.log`: the SolarWatch app's activity log, which the app sends in every
   minute while a server is set up. In app-only mode the app keeps no log.
 
-Choose both levels in the app (**Settings > SolarWatch server > Logs**), which
+Choose both levels in the app (**Settings > SolarWatch server > Logs > Logging
+options and logs**), which
 can also show and copy the newest lines. The chosen levels are kept in the
 database and outlast restarts and updates; until one is chosen the server uses
 `SW_LOG_LEVEL`. Passwords, keys, tokens and most of each email address are
@@ -512,7 +517,8 @@ For a copy you can move anywhere, `GET /api/v1/export` downloads all history
 and settings (passwords masked unless you add `?secrets=true`), and
 `POST /api/v1/import?settings=true` loads it into a fresh server.
 
-**App settings backups:** in the app, **Settings > Back up and restore** can
+**App settings backups:** in the app, **Settings > SolarWatch server > Back up
+and restore** can
 send a backup to the server instead of saving it on the phone. These land in
 `backups` in the data folder as ordinary `.json` files, so you can see and
 copy them like any other file, and your backups pick them up with the rest
@@ -542,7 +548,7 @@ same folder): the stored passwords in the database can't be read without it.
 | `401 Wrong API key` | The key in the app doesn't match `SW_API_KEY`. |
 | `429 Too many wrong keys` | Ten wrong keys in ten minutes from one address. Wait ten minutes. |
 | A source shows `Paused until hh:mm so the account isn't locked` | The service refused the sign-in. Fix the password in the settings (that lifts the pause), or `POST /api/v1/refresh` to try again now. |
-| SolarEdge local or Sungrow/Sigenergy/FoxESS Modbus unreachable | Your Docker host must reach the inverter's IP on your network (test with `nc -vz <ip> 1502` from the Docker host), and only one Modbus client can be connected: turn off local polling in the phone app or anything else. |
+| SolarEdge local or Sungrow/Sigenergy/FoxESS Modbus unreachable | Your Docker host must reach the inverter's IP on your network (test with `nc -vz <ip> 1502` from the Docker host), and only one Modbus client can be connected. In server mode the phone never connects to inverters itself, so turn off anything else reading it (Home Assistant, for example). |
 | Tesla Wall Connector doesn't answer | Your Docker host must reach it on HTTP port 80 (test with `curl http://<ip>/api/1/vitals` from the Docker host). Only the Gen 3 (Wi-Fi) model can be read. |
 | Fronius Wattpilot doesn't answer | Your Docker host must reach it on HTTP port 80 (it uses a WebSocket at `ws://<ip>/ws`). "Turned down the password" means the password set in the Solar.wattpilot app is wrong. |
 | Ohme, Easee or Wallbox shows a sign-in error | These are read through each brand's cloud with the app's own login, so your Docker host needs internet access. Check the login in the brand's app; Wallbox also needs the charger's serial number. They're read every 30 s (Ohme, Easee) or 60 s (Wallbox). |

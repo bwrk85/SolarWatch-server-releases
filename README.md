@@ -7,6 +7,7 @@ You don't need it to use the app. It helps if you want:
 - history with no gaps when your phone is off or away,
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
+- a password-protected dashboard in your web browser, with the same House view, graphs and Help as the app.
 
 ## Set it up
 

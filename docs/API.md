@@ -107,7 +107,8 @@ token is never returned.
 
 | Method and path | What it does |
 | --- | --- |
-| `GET /api/v1/update` | `{"version", "portainer": {"url", "tokenSet", "trustSelfSigned", "stackId", "stackName", "endpointId"}, "state", "message", "startedAt", "fromVersion", "targetVersion", "health", "cleanup"}`. `state` is `idle`, `running`, `failed` or `done` for the last update. `health` is the server container's health as Portainer reports it (`healthy`, `starting`, `unhealthy`, or `running` when there's no health check; `null` when Portainer isn't set up or can't be reached). `cleanup` says what happened to the old image. |
+| `GET /api/v1/update` | `{"version", "portainer": {"url", "tokenSet", "trustSelfSigned", "stackId", "stackName", "endpointId"}, "state", "message", "startedAt", "fromVersion", "targetVersion", "health", "cleanup"}`. `state` is `idle`, `running`, `failed` or `done` for the last update. `health` is the server container's health as Portainer reports it (`healthy`, `starting`, `unhealthy`, or `running` when there's no health check; `null` when Portainer isn't set up or can't be reached). `cleanup` says what happened to the old image. `removeOldImages` says whether old images are removed (on unless turned off). |
+| `PUT /api/v1/update/cleanup` | `{"removeOldImages": false}` turns removing old server images off (`true` turns it back on). Answers like `GET /api/v1/update`. |
 | `PUT /api/v1/update/portainer` | Saves `{"url", "token", "trustSelfSigned", "stackId", "stackName", "endpointId"}`. A blank or `********` token keeps the saved one. `endpointId` is optional (the stack's own environment is used). Returns the same as `GET /api/v1/update`. |
 | `POST /api/v1/update/portainer/stacks` | Lists Portainer's stacks using `{"url", "token", "trustSelfSigned"}` (a blank or `********` token uses the saved one): `[{"id", "name", "endpointId", "git", "status"}]`. Also tests the connection. |
 | `POST /api/v1/update/preview` | `{"targetVersion", "composeChanges"}`: what the update would add to the stack, without doing it. Returns `{"items": [{"kind", "text"}]}`, where `kind` is `add`, `kept` (something is already there and stays as it is) or `clash` (needs the person: a host port already in use, a stack variable with no default, a Git stack, or a section written on one line). |
@@ -129,8 +130,13 @@ backup in `stackBackup`.
 
 Before redeploying, the server notes the image its container runs. After the
 restart, once Portainer reports the new container healthy (it waits up to 5
-minutes), it deletes that old image through Portainer. An image another
-container still uses is left alone. The server finds its own container by its
+minutes), it deletes that old image through Portainer, along with every other
+untagged image of the same repository (taken from the container's image name,
+like `ghcr.io/bwrk85/solarwatch-server`). It does this sweep on every start, not
+only after an update, so images left by earlier updates go too. Images that still
+have a tag, come from another repository, or are used by any container (even a
+stopped one) are left alone. `cleanup` reports the result after an update. Turn it off with
+`PUT /api/v1/update/cleanup` (in the app: Settings → App updates → SolarWatch server → Remove old server images). The server finds its own container by its
 ID (the container's hostname) or else by the name `solarwatch-server`.
 
 ## Logs
