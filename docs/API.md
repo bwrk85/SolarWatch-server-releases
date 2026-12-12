@@ -18,7 +18,7 @@ importing, battery positive = discharging. Errors come back as
 | --- | --- |
 | `GET /health` | No key needed. `{"ok":true}` when the server is up. |
 | `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time. |
-| `GET /api/v1/live` | The latest balance (`snapshot`), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
+| `GET /api/v1/live` | The latest balance (`snapshot`, which also has `layout`: `inverters`, `hasSolar`, `hasBattery`, `hasEvCharger`, and `plug`: whether a car is plugged in, in words), `sky` (`night`, `dayFraction` from 0 at sunrise to 1 at sunset, `moonPhase` from 0 new to 0.5 full, and `located`: worked out from the saved location, which isn't sent), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
 | `POST /api/v1/refresh` | Restarts every poller and lifts any pause after a refused sign-in. |
 
 ## Web interface
@@ -31,15 +31,16 @@ token too.
 | Method and path | What it does |
 | --- | --- |
 | `GET /` | The dashboard; redirects to `/login` when not signed in. |
+| `GET /help` | The app's Help topics; redirects to `/login` when not signed in. |
 | `GET /login` | The sign-in page. |
 | `POST /login` | Form field `password`. On success sets the `sw_session` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS) and redirects to `/`. Wrong passwords count towards a block of 10 in 10 minutes per address, kept apart from wrong API keys. A post whose `Origin` is another site is refused. |
 | `POST /logout` | Ends the sign-in and redirects to `/login`. |
-| `GET /web/app.js`, `/web/app.css`, `/web/icon.svg` | The dashboard's script, styles and icon (no data in them). |
+| `GET /web/app.js`, `/web/house.js`, `/web/help.js`, `/web/app.css`, `/web/icon.svg` | The dashboard's scripts, styles and icon (no data in them). |
 
 A signed-in browser may call only these, with the `sw_session` cookie and
 the header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
-`/api/v1/live`, `/api/v1/history/samples`, `/api/v1/history/rollups` and
-`/api/v1/history/days`. Anything else answers `403` without the API key.
+`/api/v1/live`, `/api/v1/history/samples`, `/api/v1/history/rollups`,
+`/api/v1/history/days` and `/api/v1/history/csv`. Anything else answers `403` without the API key.
 
 ## Tesla public key
 
@@ -59,6 +60,7 @@ the header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 | `GET /api/v1/history/points?from&to` / `POST` | The sources' own history (Zappi minutes, SolarEdge website quarter-hours) used to fill gaps. |
 | `GET /api/v1/history/rollups?period=5m\|hour&from&to` | Energy per 5 minutes (up to 62 days) or per hour (up to 400 days): `solarKWh`, `homeKWh`, `gridImportKWh`, `gridExportKWh`, `batteryChargeKWh`, `batteryDischargeKWh`, `evKWh`, average `socPct`, and `coveredS`/`estimatedS` seconds. |
 | `GET /api/v1/history/days?from=YYYY-MM-DD&to=YYYY-MM-DD` | Daily totals with money: the energies above plus `exportEarnings`, `importCost`, `supplyCharge`, `net`, `selfPoweredPct`, `coveredHours`, `estimatedHours`. |
+| `GET /api/v1/history/csv?resolution&from=YYYY-MM-DD&to=YYYY-MM-DD` | History as a CSV file (`Content-Disposition: attachment`), days inclusive in the server's time zone. `resolution`: `minute` (stored readings in watts, up to 62 days), `5m` or `hour` (energy in kWh per slot, up to 62 and 400 days), `day` (daily totals with money) or `month` (those added up per month; a month at either end counts only the days in the range, given in `days`). Defaults: hourly, the last 7 days. Times are local, like `2026-12-12 08:05`, with the UTC offset in its own column. |
 | `POST /api/v1/history/rebuild?from&to` | Rebuilds roll-ups for those days now (dates; defaults to all history). Needed after changing tariffs if you want past days repriced. |
 
 ## Settings

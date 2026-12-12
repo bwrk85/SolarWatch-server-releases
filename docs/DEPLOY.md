@@ -248,10 +248,17 @@ has the right API key, for example from inside your network on port 8787.
 
 ## Web interface (optional)
 
-The server can show a dashboard in your browser: live power, each day's
-power curve and totals, the last 30 days, and how each source is doing. It
-only reads. Settings, logs, backups, export and import, and updates still need
-the app's API key, so the API stays as locked down as before.
+The server can show a dashboard in your browser: the app's animated House
+view with live figures, graphs by day, 3 days, week or month, EV charging,
+a CSV download of your history, how each source is doing, and all of the
+app's Help topics. It only reads. Settings, logs, backups, the full data
+export and import, and updates still need the app's API key, so the API stays
+as locked down as before.
+
+The House view's sky follows sunrise and sunset at the location saved in the
+app's settings (Settings > App > Sunrise and sunset). The location itself
+isn't sent to the browser, only whether it's day or night. Without one, night
+is guessed from the solar output.
 
 ### Turn it on
 
