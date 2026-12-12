@@ -1,5 +1,13 @@
 {
   "about": "Compose changes a server release needs in the Portainer stack. The app sends these with an in-app server update, and the server adds the ones due (newer than the running version, up to the new one) to the stack's compose file and variables, keeping every existing line. Only additions: environment, ports, volumes, labels and stackEnv. Write \"since\": \"next\"; the Build image workflow replaces it with the release's version. See CLAUDE.md.",
   "format": 1,
-  "changes": []
+  "changes": [
+    {
+      "since": "0.4.3",
+      "why": "Lets you turn on the web interface by setting SW_WEB_PASSWORD under the stack's environment variables. Blank keeps it off.",
+      "environment": {
+        "SW_WEB_PASSWORD": "${SW_WEB_PASSWORD:-}"
+      }
+    }
+  ]
 }

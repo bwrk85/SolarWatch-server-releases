@@ -3,7 +3,8 @@
 Every `/api/v1` request needs the API key, as `X-Api-Key: <key>` (preferred,
 since Cloudflare Access can use `Authorization` itself) or
 `Authorization: Bearer <key>`. Through Cloudflare Access, also send
-`CF-Access-Client-Id` and `CF-Access-Client-Secret`.
+`CF-Access-Client-Id` and `CF-Access-Client-Secret`. (The web interface's
+read-only calls are the one exception; see [Web interface](#web-interface).)
 
 Conventions: times are epoch milliseconds (UTC); `from`/`to` also accept ISO
 times like `2026-12-11T00:00:00Z`. Days are ISO dates in the server's time
@@ -19,6 +20,26 @@ importing, battery positive = discharging. Errors come back as
 | `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time. |
 | `GET /api/v1/live` | The latest balance (`snapshot`), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
 | `POST /api/v1/refresh` | Restarts every poller and lifts any pause after a refused sign-in. |
+
+## Web interface
+
+With `SW_WEB_PASSWORD` set, the server also serves a read-only dashboard for
+browsers. Without it, these pages answer 404 with a note saying how to turn
+it on. When the server checks Cloudflare Access, the pages need the Access
+token too.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /` | The dashboard; redirects to `/login` when not signed in. |
+| `GET /login` | The sign-in page. |
+| `POST /login` | Form field `password`. On success sets the `sw_session` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS) and redirects to `/`. Wrong passwords count towards a block of 10 in 10 minutes per address, kept apart from wrong API keys. A post whose `Origin` is another site is refused. |
+| `POST /logout` | Ends the sign-in and redirects to `/login`. |
+| `GET /web/app.js`, `/web/app.css`, `/web/icon.svg` | The dashboard's script, styles and icon (no data in them). |
+
+A signed-in browser may call only these, with the `sw_session` cookie and
+the header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
+`/api/v1/live`, `/api/v1/history/samples`, `/api/v1/history/rollups` and
+`/api/v1/history/days`. Anything else answers `403` without the API key.
 
 ## Tesla public key
 

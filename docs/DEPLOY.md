@@ -219,9 +219,9 @@ moves these pages around, so both the older and newer menu names are given.
 4. **Add a Service Auth policy.** On that application, add a policy whose
    **Action is Service Auth** (not Allow) and include the `SolarWatch app`
    service token. Without it, Cloudflare answers the app with its login page,
-   which the app reports as "The server answered with a web page". (Add a
-   second policy with **Allow** for your own email if you also want to open
-   the API in a browser.)
+   which the app reports as "The server answered with a web page". (To use
+   the web interface in a browser as well, add a second policy as described
+   under [Web interface](#web-interface-optional) below.)
 5. **In the app:** Settings > SolarWatch server > switch on **Cloudflare Zero
    Trust (Access)** and enter the client ID and secret. The app sends them as
    the `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers, and its API
@@ -245,6 +245,73 @@ has the right API key, for example from inside your network on port 8787.
 | Cloudflare Access token is for another application | `SW_CF_ACCESS_AUD` is wrong: use the AUD tag from Additional settings, not the Application ID. |
 | Cloudflare Access token is for another team | `SW_CF_ACCESS_TEAM_DOMAIN` is wrong: use `yourteam.cloudflareaccess.com`, no `https://`. |
 | Missing Cloudflare Access token | The request didn't go through Cloudflare (for example port 8787 at home) while the server checks Access. Use the Cloudflare address. |
+
+## Web interface (optional)
+
+The server can show a dashboard in your browser: live power, each day's
+power curve and totals, the last 30 days, and how each source is doing. It
+only reads. Settings, logs, backups, export and import, and updates still need
+the app's API key, so the API stays as locked down as before.
+
+### Turn it on
+
+1. Pick a password of at least 12 characters (a few random words work well).
+   It must not be the same as `SW_API_KEY`.
+2. In Portainer, open the stack and add an environment variable
+   `SW_WEB_PASSWORD` with that password, then **Update the stack**. If your
+   compose file doesn't have the `SW_WEB_PASSWORD: ${SW_WEB_PASSWORD:-}` line
+   under `environment:` yet, add it too (an in-app server update adds it for
+   you).
+3. Open `http://<your Docker host's address>:8787` at home, or
+   `https://solarwatch.<your domain>` through Cloudflare, and sign in.
+
+A sign-in lasts 30 days in that browser (to change that, add `SW_WEB_SESSION_DAYS: 7`, or another number of days, under `environment:`),
+or until you press **Sign out**. Changing the password signs every browser
+out. Ten wrong passwords in ten minutes from one address block that address
+for ten minutes.
+
+### Let your browser through Cloudflare Access
+
+If you followed step 7, Cloudflare only lets the app's service token through,
+so a browser gets "Forbidden" from Cloudflare. Add a second way in for people,
+on the same Access application, so the app keeps working exactly as it does:
+
+1. **Choose how you'll prove who you are.** Zero Trust > **Settings >
+   Authentication** (newer dashboards: **Integrations > Identity providers**).
+   **One-time PIN** is there already: Cloudflare emails you a code. You can add
+   Google, GitHub or others instead.
+2. **Add an Allow policy.** Open the SolarWatch Access application >
+   **Policies > Add a policy**. Name it `People`, set **Action** to **Allow**,
+   and under **Include** pick **Emails** and enter your email address (and
+   anyone else's who should see the dashboard). Keep the existing Service Auth
+   policy as it is.
+3. **Optional: stay signed in longer.** On the application, **Session
+   Duration** sets how often Cloudflare asks again (for example 1 month).
+
+Now a browser is asked to sign in to Cloudflare first, then gets SolarWatch's
+own password page: two locks. The app is unaffected, because its service
+token still matches the Service Auth policy.
+
+If you set `SW_CF_ACCESS_TEAM_DOMAIN` and `SW_CF_ACCESS_AUD` (step 7), the
+web pages check the Access token too, so at home on port 8787 you'll see
+"Cloudflare Access is required". Use the Cloudflare address, or remove those
+two variables if you want the web interface at home without Cloudflare.
+
+Don't use a **Bypass** policy for the web interface: anyone on the internet
+could then try passwords on it, and with the token check on it wouldn't work
+anyway.
+
+### Web interface problems
+
+| What you see | What to do |
+| --- | --- |
+| "The web interface is off" | `SW_WEB_PASSWORD` isn't set in the container. Add it to the stack's environment variables *and* the `SW_WEB_PASSWORD: ${SW_WEB_PASSWORD:-}` line to the compose file, then update the stack. |
+| The container won't start: `SW_WEB_PASSWORD is too short` | Use at least 12 characters. |
+| A Cloudflare "Forbidden" or "access denied" page | Your email isn't in the Allow policy (above), or you signed in to Cloudflare with a different address. |
+| "Cloudflare Access is required" | The server checks Access tokens and you came in without Cloudflare (for example port 8787). Use the Cloudflare address. |
+| "Wrong password" | Check `SW_WEB_PASSWORD` in Portainer. It's case-sensitive and spaces count. |
+| "Too many wrong passwords" | Ten wrong tries in ten minutes from your address. Wait ten minutes. |
+| "You were signed out" | The sign-in ran out, you signed out elsewhere, or the password changed. Sign in again. |
 
 ## 8. Give the server your settings
 
@@ -457,6 +524,7 @@ same folder): the stored passwords in the database can't be read without it.
 | Update server in the app says it can't reach Portainer (`Network error calling ...`) | Use your Docker host's address, not `localhost`, and the right port. On the Docker host, `docker exec solarwatch-server curl -k https://<its address>:9443/api/system/status` should answer. |
 | Update server says `Portainer refused the access token` | The token was deleted or mistyped. Make a new one (Updating, step 1) and save it in the app. |
 | Update server says the image hadn't changed | The new image isn't on ghcr.io yet (the Build image run is still going or failed), or the stack's image isn't `:latest`. |
+| The web interface doesn't open or won't sign in | See [Web interface problems](#web-interface-problems). |
 | `401 Wrong API key` | The key in the app doesn't match `SW_API_KEY`. |
 | `429 Too many wrong keys` | Ten wrong keys in ten minutes from one address. Wait ten minutes. |
 | A source shows `Paused until hh:mm so the account isn't locked` | The service refused the sign-in. Fix the password in the settings (that lifts the pause), or `POST /api/v1/refresh` to try again now. |
