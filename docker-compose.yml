@@ -1,0 +1,80 @@
+# SolarWatch server stack. Works in Portainer (Stacks > Add stack > Web
+# editor) or with plain `docker compose up -d` on any Docker host.
+# See docs/DEPLOY.md for the whole setup.
+#
+# Before deploying, change the three lines marked CHANGE ME below: the image,
+# the data folder and (only if it's taken) the port.
+#
+# About the ${...} entries: Docker fills each one in from Portainer's
+# "Environment variables" box under the stack (or a .env file next to this
+# file). ${NAME:-value} means "use value if NAME isn't set there". Setting the
+# same name under environment: below does NOT fill them in. You can also
+# replace a whole ${...} with the value itself; just don't commit or share a
+# copy with your keys in it.
+
+services:
+  solarwatch:
+    # The public SolarWatch server image. Keep :latest so updates pull the new version.
+    image: ghcr.io/bwrk85/solarwatch-server:latest
+    container_name: solarwatch-server
+    restart: unless-stopped
+    environment:
+      # CHANGE ME: the key the app sends with every request (at least 24 random characters).
+      # Several keys can be given separated by commas, to swap keys without downtime.
+      SW_API_KEY: ${SW_API_KEY:?Set SW_API_KEY}
+      # CHANGE ME: encrypts the stored passwords and tokens (at least 32 random characters).
+      # Keep a copy somewhere safe: without it the stored passwords can't be read.
+      SW_SECRET_KEY: ${SW_SECRET_KEY:?Set SW_SECRET_KEY}
+      # Your time zone, for daily totals and tariffs, for example Australia/Sydney.
+      TZ: ${TZ:-UTC}
+      # Optional: check the Cloudflare Access token as well (see docs/DEPLOY.md, step 6).
+      SW_CF_ACCESS_TEAM_DOMAIN: ${SW_CF_ACCESS_TEAM_DOMAIN:-}
+      SW_CF_ACCESS_AUD: ${SW_CF_ACCESS_AUD:-}
+      # Optional: how much the server logs (ERROR, WARN, INFO, DEBUG or TRACE) until
+      # a level is chosen in the app. Logs go to logs/ in the data folder.
+      SW_LOG_LEVEL: ${SW_LOG_LEVEL:-INFO}
+      # The user and group that should own the data folder (`id` on Linux shows
+      # yours). The container fixes the folder's ownership when it starts.
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    # The image already has this health check; it's repeated here so it's easy to
+    # see and tune. It asks the server itself (not the public address), so a
+    # tunnel or Cloudflare Access problem doesn't mark the container unhealthy.
+    # The image has curl but not wget.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # Optional: restart the container when it's unhealthy. Docker doesn't do this
+    # by itself; it needs an autoheal container running (see docs/DEPLOY.md).
+    # labels:
+    #   - autoheal=true
+    volumes:
+      # CHANGE ME: the folder on this computer that holds the database, logs and
+      # backups (left of the colon). Examples: /opt/solarwatch on Linux,
+      # C:/solarwatch with Docker Desktop on Windows. Leave :/data as it is.
+      - /opt/solarwatch:/data
+    ports:
+      # The server answers on http://<this computer's address>:8787. CHANGE the
+      # 8787 (left of the colon) only if that port is already used here. Only
+      # needed if cloudflared reaches the server by this computer's address, or
+      # to try it from your home network. Remove it if cloudflared shares the
+      # solarwatch network below.
+      - "8787:8080"
+      # Optional: EV chargers that speak OCPP 1.6J connect here
+      # (ws://<this computer's address>:9000/ocpp). Keep it on your home network only.
+      # - "9000:9000"
+    networks:
+      - solarwatch
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+networks:
+  solarwatch:
+    name: solarwatch

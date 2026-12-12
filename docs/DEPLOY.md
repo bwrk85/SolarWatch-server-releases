@@ -1,0 +1,477 @@
+# Deploying the SolarWatch server
+
+This guide runs the server in Docker, managed with Portainer, and makes it
+reachable for the app through a Cloudflare tunnel, so no router ports are
+opened. Once Docker and Portainer are running, it takes about 20 minutes.
+
+## What you need
+
+- **A computer that stays on**, with an x86-64 (Intel or AMD) processor: a
+  Linux PC or server, a mini PC, a NAS that runs Docker, or a Windows PC.
+  The server needs about 512 MB of memory and a little disk space.
+- **Docker** with **Portainer CE** to manage it. [Step 0](#0-set-up-docker-and-portainer)
+  shows how to install both on Linux or Windows. Plain `docker compose`
+  works too if you prefer the command line.
+- **A Cloudflare account with a domain**, to reach the server from outside
+  your home without opening router ports. Optional: at home the app can use
+  the server's local address.
+
+What you end up with:
+
+```
+SolarWatch app ──HTTPS──▶ Cloudflare (Access checks the service token)
+                              │  tunnel
+                              ▼
+               cloudflared container on your Docker host
+                              │  http, inside your network
+                              ▼
+               solarwatch-server container :8080 ──▶ GoodWe SEMS+, Zappi, SolarEdge,
+                       │                              FoxESS cloud, and local Modbus
+                       ▼                              inverters on your home network
+             data folder (database, logs, backups)
+```
+
+In this guide, **your Docker host** is the computer running Docker, and
+**its address** is its IP address on your home network, such as
+`192.168.1.10` (`ip addr` on Linux, `ipconfig` on Windows, or your router's
+list of devices).
+
+## 0. Set up Docker and Portainer
+
+Skip this if you already have Docker and Portainer running.
+
+### On Linux
+
+These steps suit Ubuntu, Debian and most other distributions.
+
+1. Install Docker with its official script, then let your user run it:
+
+   ```sh
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker $USER
+   ```
+
+   Log out and back in, then check it with `docker run --rm hello-world`.
+   Docker starts by itself after a reboot.
+
+2. Start Portainer CE:
+
+   ```sh
+   docker volume create portainer_data
+   docker run -d --name portainer --restart=always \
+     -p 9443:9443 \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -v portainer_data:/data \
+     portainer/portainer-ce:lts
+   ```
+
+3. Open `https://<your Docker host's address>:9443` in a browser, accept the
+   self-signed certificate warning, and create the admin user within a few
+   minutes of starting it (Portainer stops waiting after that; run
+   `docker restart portainer` if it does). Choose **Get Started** to manage
+   the local Docker.
+
+On a NAS, use its own app centre or package manager to install Docker
+(often called Container Manager or Container Station), then start Portainer
+from its SSH prompt as in step 2, or install it from the app centre if offered.
+
+### On Windows
+
+1. Install **Docker Desktop** from [docker.com](https://www.docker.com/products/docker-desktop/).
+   Let it use WSL 2 when asked (it installs it if needed), then restart.
+2. Open Docker Desktop, finish its first-run steps, and in **Settings >
+   General** switch on **Start Docker Desktop when you sign in**, so the
+   server comes back after a reboot. The server only runs while you're
+   signed in and the PC is awake, so set Windows not to sleep.
+3. Start Portainer CE from PowerShell:
+
+   ```powershell
+   docker volume create portainer_data
+   docker run -d --name portainer --restart=always -p 9443:9443 `
+     -v /var/run/docker.sock:/var/run/docker.sock `
+     -v portainer_data:/data portainer/portainer-ce:lts
+   ```
+
+4. Open `https://localhost:9443`, accept the certificate warning and create
+   the admin user, as for Linux.
+5. Create a folder for the server's data, such as `C:\solarwatch`. In step 5
+   you'll write it as `C:/solarwatch` in the compose file.
+
+If Windows Firewall asks about Docker, allow it on private networks, so the
+app and your devices can reach the server from your home network.
+
+## 1. Make the two keys
+
+The server needs two random values. Make them on any computer with
+`openssl rand -base64 33`, or in a password manager (32+ characters, letters
+and digits). Store both in your password manager.
+
+| Name | What it's for |
+| --- | --- |
+| `SW_API_KEY` | The app sends it with every request. If it leaks, change it and update the app. |
+| `SW_SECRET_KEY` | Encrypts the passwords, API keys and tokens the server stores. **Keep it safe**: without it the stored passwords can't be read and must be entered again. Never change it on a running server. |
+
+If you start the server without them, its log says what's missing and prints
+a freshly generated value you can use.
+
+## 2. Create the data folder
+
+Pick a folder on your Docker host for the server's database, logs and
+backups, for example `/opt/solarwatch` on Linux or `C:\solarwatch` on
+Windows, and create it. Include it in whatever backs up that computer.
+
+On Linux the container runs as an ordinary user, not root: user `1000` and
+group `1000` unless you set `PUID` and `PGID` (the first user on most Linux
+systems is 1000). To use your own account, run `id` and use the `uid` and
+`gid` numbers it shows. If you get it wrong nothing breaks: the container
+fixes the folder's ownership to whatever `PUID`/`PGID` say when it starts.
+On Windows you can leave these alone.
+
+## 3. The server image
+
+The server image is public: `ghcr.io/bwrk85/solarwatch-server:latest`. Docker
+and Portainer pull it without any account or token, so there's nothing to do
+in this step. The compose file already names it.
+
+## 4. Get the compose file ready
+
+Open [`docker-compose.yml`](../docker-compose.yml) and change the lines
+marked **CHANGE ME**:
+
+| Line | Change it to |
+| --- | --- |
+| `- /opt/solarwatch:/data` | the folder from step 2, left of the colon, such as `C:/solarwatch` on Windows. Leave `:/data`. |
+| `- "8787:8080"` | only if port 8787 is already used on your Docker host: change the number left of the colon. |
+
+### About the `${...}` entries
+
+Some values in the file look like `${SW_API_KEY}` or `${TZ:-UTC}`. Docker
+fills these in from the stack's **Environment variables** in Portainer (or
+a `.env` file next to the compose file when using the command line).
+`${TZ:-UTC}` means "use `UTC` if `TZ` isn't set". Adding the same name under
+the compose file's own `environment:` section does **not** fill them in.
+
+Keeping the keys in Portainer's Environment variables rather than in the
+compose text means they don't end up in a copy you paste or share, and the
+in-app updater can add new variables there. If you'd rather keep everything
+in the text, replace a whole `${...}` with its value, and never commit or
+share that copy.
+
+## 5. Create the stack
+
+In Portainer: **Stacks > Add stack**.
+
+1. Name: `solarwatch`.
+2. Build method: **Web editor**, and paste in your edited compose file.
+3. Under **Environment variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `SW_API_KEY` | from step 1 |
+   | `SW_SECRET_KEY` | from step 1 |
+   | `TZ` | your time zone, for example `Australia/Sydney` (`UTC` if left out) |
+   | `PUID` / `PGID` | optional, from step 2 |
+   | `SW_LOG_LEVEL` | optional: `ERROR`, `WARN`, `INFO` (default), `DEBUG` or `TRACE`; see [Logs](#logs) |
+
+4. **Deploy the stack.** Open the container's logs: you should see
+   `SolarWatch server x.y.z on port 8080` and `Starting pollers: nothing set up yet`.
+
+Check it from a computer at home: `http://<your Docker host's address>:8787/health`
+should show `{"ok":true,...}`.
+
+**Without Portainer:** put the edited `docker-compose.yml` and a `.env` file
+(copied from [`.env.example`](../.env.example), with your keys) in one folder,
+and run `docker compose up -d`.
+
+## 6. Point the Cloudflare tunnel at it
+
+In the Cloudflare dashboard: **Zero Trust > Networks > Tunnels**, open your
+tunnel and add a **public hostname** (newer dashboards call it a
+**published application route**):
+
+- Subdomain: for example `solarwatch`, on your domain.
+- Service type **HTTP**, URL:
+  - `solarwatch-server:8080` if your cloudflared container is on the
+    `solarwatch` Docker network (in Portainer: **Containers > cloudflared >
+    Connected networks > Join network > solarwatch**). This is the tidiest:
+    you can then remove the `ports:` lines from the stack.
+  - otherwise `<your Docker host's address>:8787`.
+
+Leave TLS to Cloudflare; the server itself speaks plain HTTP inside your network.
+Open `https://solarwatch.<your domain>/health` to check.
+
+## 7. Lock the hostname down with Cloudflare Access (recommended)
+
+This stops anything but the app from even reaching the server. Cloudflare
+moves these pages around, so both the older and newer menu names are given.
+
+1. **Create a service token.** Zero Trust > **Access > Service Auth > Service
+   Tokens** (newer dashboards: **Access controls > Service credentials >
+   Service Tokens**) > **Create Service Token**. Name it `SolarWatch app` and
+   pick a duration (a year is the default).
+2. **Copy the Client ID and Client Secret straight away.** The secret is
+   shown only once, right after the token is created. If you lose it,
+   refresh the token on the same page (or create a new one) and enter the
+   new secret in the app.
+3. **Create the Access application.** Zero Trust > **Access > Applications**
+   (newer: **Access controls > Applications**) > **Add an application >
+   Self-hosted**, with the `solarwatch.<your domain>` hostname.
+4. **Add a Service Auth policy.** On that application, add a policy whose
+   **Action is Service Auth** (not Allow) and include the `SolarWatch app`
+   service token. Without it, Cloudflare answers the app with its login page,
+   which the app reports as "The server answered with a web page". (Add a
+   second policy with **Allow** for your own email if you also want to open
+   the API in a browser.)
+5. **In the app:** Settings > SolarWatch server > switch on **Cloudflare Zero
+   Trust (Access)** and enter the client ID and secret. The app sends them as
+   the `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers, and its API
+   key as `X-Api-Key`.
+
+Optionally, have the server double-check that requests really came through
+Access. Add these to the stack's environment variables and redeploy:
+
+| Name | Where to find it |
+| --- | --- |
+| `SW_CF_ACCESS_TEAM_DOMAIN` | Zero Trust > **Settings > Team name and domain**, for example `yourteam.cloudflareaccess.com`. Enter it **without** `https://`. |
+| `SW_CF_ACCESS_AUD` | Open the Access application > **Additional settings > AUD tag**. It's a 64-character code. It is **not** the Application ID shown under Application details (a shorter value with dashes). |
+
+With these set, a request without a valid Access token is refused even if it
+has the right API key, for example from inside your network on port 8787.
+
+| The app says | What it means |
+| --- | --- |
+| The server answered with a web page | Access didn't accept the token: check the Service Auth policy (step 4 above) and the ID and secret in the app. |
+| Cloudflare Access refused the request | The client ID or secret is wrong, or the token expired or was revoked. |
+| Cloudflare Access token is for another application | `SW_CF_ACCESS_AUD` is wrong: use the AUD tag from Additional settings, not the Application ID. |
+| Cloudflare Access token is for another team | `SW_CF_ACCESS_TEAM_DOMAIN` is wrong: use `yourteam.cloudflareaccess.com`, no `https://`. |
+| Missing Cloudflare Access token | The request didn't go through Cloudflare (for example port 8787 at home) while the server checks Access. Use the Cloudflare address. |
+
+## 8. Give the server your settings
+
+The easiest way is the app itself: in SolarWatch open **Settings > SolarWatch
+server**, enter the address (`https://solarwatch.<your domain>`), the API key
+and the Access client ID and secret, tap **Test connection**, then **Use
+SolarWatch server**. That sends your settings and history to the server and
+hands polling over to it. Switching it off copies everything back.
+
+Or, without the app, use the app's settings backup:
+
+1. In the app: **Settings > Backup > Export**, with a passphrase.
+2. Send that file to the server:
+
+```sh
+curl -X POST https://solarwatch.<your domain>/api/v1/settings/import-backup \
+  -H "X-Api-Key: $SW_API_KEY" \
+  -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" \
+  -H "Content-Type: application/json" \
+  -d "{\"file\": $(jq -Rs . < SolarWatch-backup.json), \"passphrase\": \"your passphrase\"}"
+```
+
+The server starts polling straight away. Check
+`GET /api/v1/live`: each source under `sources` should show a `lastSuccess`
+time and no `lastError`. 
+
+**SolarEdge cloud sign-in:** the backup includes the app's SolarEdge sign-in,
+and the server keeps it refreshed. Don't let the phone and the server both
+use it at once: each refresh replaces the token the other one holds. If the
+sign-in is lost, start a new one with `POST /api/v1/solaredge/sign-in`, open
+the returned URL in a browser, approve, then send the address the browser
+ends up on (it won't load; copy it from the address bar) to
+`POST /api/v1/solaredge/sign-in/complete` as `{"redirect": "..."}`.
+
+## EV chargers with OCPP (optional)
+
+Chargers that speak OCPP 1.6J can report to the server instead of (or as
+well as reading a charger some other way). The server listens for them on
+port 9000 inside the container (`SW_OCPP_PORT`; set it to `0` to turn this
+off).
+
+1. Uncomment the `"9000:9000"` line under `ports:` in
+   the stack and redeploy. Keep this port on your home network: don't route
+   it through the Cloudflare tunnel, because OCPP chargers can't send the API
+   key.
+2. In the charger's settings, set the OCPP server to
+   `ws://<your Docker host's address>:9000/ocpp` and the version to OCPP 1.6J. The charger
+   adds its own ID to the end.
+3. In the app, switch on **Other chargers with OCPP** and save. The log shows
+   `Charger <id> connected` when the charger reaches the server.
+
+The server accepts every charger and RFID tag and only watches: it asks the
+charger for meter values every 10 seconds, and never starts or stops
+charging.
+
+## Updating
+
+New versions are published as the `latest` image, and their notes are on the
+[releases page](https://github.com/bwrk85/SolarWatch-server-releases/releases).
+Update the server either from the app or in Portainer. The database is kept and upgraded in place either way.
+
+**From the app (works away from home).** The app's **Settings > App
+updates** shows the server's version next to the newest release and has an
+**Update server** button. The app asks the server, and the server asks
+Portainer on your home network to redeploy its own stack with the image
+pulled again, keeping the stack's compose file and environment variables as
+they are. Portainer doesn't need to be reachable through the tunnel. Set it
+up once:
+
+1. In Portainer: click your user name > **My account > Access tokens > Add
+   access token**. Name it `SolarWatch server` and copy the token (`ptr_...`).
+   Use an administrator, or a user allowed to change this stack.
+2. In the app: **Settings > App updates > SolarWatch server > Set up
+   Portainer**. Enter Portainer's address *as the container reaches it*, such
+   as `https://<your Docker host's address>:9443` (turn on **Self-signed certificate**) or
+   `http://<your Docker host's address>:9000`. `localhost` won't work: inside the container
+   that's the container itself. If Portainer shares a Docker network with the
+   server, `https://portainer:9443` works too.
+3. Paste the token, tap **Find stacks**, pick this stack and tap **Save**. The
+   details are stored encrypted in the database (with `SW_SECRET_KEY`); the
+   token is never sent back to the app.
+
+When the app and the server both have updates, the app updates the server
+first and waits until Portainer reports the new container **healthy** (the
+health check in the compose file), then installs its own update. Once the new
+container is healthy, the server deletes the old image from your Docker host. Keep the
+health check in the stack: without it the app only waits for the server to
+answer.
+
+When a release needs something new in the stack, such as an environment
+variable, a port or a volume, the in-app update adds it. It inserts the new
+lines into the stack's compose file inside the right section, and adds any new
+stack variables, without changing or removing any of your own lines. The app
+shows what will be added first, and asks you before updating when something
+clashes, for example a port that's already taken on your Docker host. The previous
+compose file and variables are saved in `compose-backups` in the data folder,
+so you can paste them back in Portainer if you need to. A stack deployed from
+Git can't be changed this way: the app lists what to add to your repository.
+
+Keep the stack's image on `:latest` (the default), or pulling again won't move
+it to a new version. The first server version with this feature has to be
+installed the old way, below.
+
+**In Portainer.** Open the stack and press **Update the stack** with
+**Re-pull image** turned on.
+
+## Health check and automatic restarts
+
+The image has a built-in health check, repeated in `docker-compose.yml` so
+it's easy to see. Every 60 seconds Docker runs, inside the container:
+
+```
+curl -fsS -o /dev/null http://127.0.0.1:8080/health
+```
+
+Three failures in a row (after a 60-second grace period while Java starts)
+mark the container **unhealthy** in Portainer.
+
+- It asks the server directly, not the public `https://solarwatch...`
+  address. Going through the public address would make the container look
+  broken whenever the internet, the tunnel or Cloudflare Access has a
+  problem, and Access would block it anyway.
+- It checks the server is up and answering. It deliberately doesn't fail
+  when a solar service (SEMS+, SolarEdge and so on) is down, because
+  restarting the container wouldn't fix that. Use the app's Details tab, or
+  `GET /api/v1/live`, to see each source's state.
+- The image has `curl` but not `wget`, so a `wget` check always fails to
+  run. Write the test as above, and make sure it ends in a failure exit code
+  when the request fails: a test like `... && exit 1 || exit 0` is backwards
+  and reports healthy when the server is down.
+
+**Restarting automatically when unhealthy:** Docker only marks the container
+unhealthy; it doesn't restart it (`restart: unless-stopped` covers crashes,
+not hangs). To restart it automatically, run an autoheal container once on
+your Docker host, for example as its own Portainer stack:
+
+```yaml
+services:
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: autoheal
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+```
+
+Then uncomment the `labels: - autoheal=true` lines in the SolarWatch stack
+and update it. Without autoheal running, that label does nothing. Autoheal
+gets control of Docker through the socket, so only use an image you trust.
+
+## Logs
+
+The server writes two logs into `logs/` in the data folder
+(for example `/opt/solarwatch/logs`):
+
+- `server.log`: what the server does. At `INFO` it has start-ups, settings
+  changes (names only, never values), sources failing and recovering, and
+  every failed call to a device or cloud service with the error it sent back.
+  `DEBUG` adds every call with its status, time and size, each source's
+  reading time, and stack traces. `TRACE` adds the headers and contents of each
+  call and every balanced reading.
+- `app.log`: the SolarWatch app's activity log, which the app sends in every
+  minute while a server is set up. In app-only mode the app keeps no log.
+
+Choose both levels in the app (**Settings > SolarWatch server > Logs**), which
+can also show and copy the newest lines. The chosen levels are kept in the
+database and outlast restarts and updates; until one is chosen the server uses
+`SW_LOG_LEVEL`. Passwords, keys, tokens and most of each email address are
+replaced with `***` before anything is written.
+
+Each log rolls over daily and at 10 MB, older files are gzipped
+(`server.2026-12-11.0.log.gz`), and files older than `SW_LOG_KEEP_DAYS`
+(default 14) or beyond `SW_LOG_MAX_MB` (default 100, per log) are deleted, so
+the logs can't fill the volume. The server's log also still goes to the
+container's own log in Portainer.
+
+## Backups
+
+Everything lives in `solarwatch.db` in the data folder (plus its `-wal`
+and `-shm` files while running). Include the folder in your computer's backups.
+For a copy you can move anywhere, `GET /api/v1/export` downloads all history
+and settings (passwords masked unless you add `?secrets=true`), and
+`POST /api/v1/import?settings=true` loads it into a fresh server.
+
+**App settings backups:** in the app, **Settings > Back up and restore** can
+send a backup to the server instead of saving it on the phone. These land in
+`backups` in the data folder as ordinary `.json` files, so you can see and
+copy them like any other file, and your backups pick them up with the rest
+of the folder. They're protected by
+the passphrase chosen in the app, not by `SW_SECRET_KEY`, so they can also be
+restored on a phone straight from the file.
+
+Keep `SW_SECRET_KEY` with your backups (in your password manager, not in the
+same folder): the stored passwords in the database can't be read without it.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| Container stops at once, log says `SW_API_KEY is not set` (or `SW_SECRET_KEY`) | Add the variable to the stack and redeploy. The log line includes a value you can use. |
+| Log says `SW_SECRET_KEY has changed since this data volume was set up` | Put the original key back. If it's lost, stop the stack, move `solarwatch.db` aside, start again and re-import your settings and history from an export. |
+| Log says `Logs go to the console only, not files` | The container can't write `logs/` in the data folder. Fix `PUID`/`PGID` (step 2). |
+| `permission denied` on `/data` | Set `PUID`/`PGID` to the owner of the folder (step 2) and redeploy. |
+| Portainer can't pull the image (`unauthorized` or `denied`) | Check the image line reads `ghcr.io/bwrk85/solarwatch-server:latest`, all in lower case. If you added a ghcr.io registry in Portainer with an expired token, remove it: the image needs no login. |
+| Container shows **unhealthy** | Open its logs. Check the stack still has the health check above (pointing at `127.0.0.1:8080`, using `curl`). If the log shows the server running, test from your Docker host with `curl http://localhost:8787/health`. |
+| `https://solarwatch.../health` gives a Cloudflare error 502 | The tunnel can't reach the container: check the service URL in step 6, and that cloudflared is on the `solarwatch` network if you used the container name. |
+| The app gets a Cloudflare Access error | See the table at the end of step 7. |
+| Update server in the app says it can't reach Portainer (`Network error calling ...`) | Use your Docker host's address, not `localhost`, and the right port. On the Docker host, `docker exec solarwatch-server curl -k https://<its address>:9443/api/system/status` should answer. |
+| Update server says `Portainer refused the access token` | The token was deleted or mistyped. Make a new one (Updating, step 1) and save it in the app. |
+| Update server says the image hadn't changed | The new image isn't on ghcr.io yet (the Build image run is still going or failed), or the stack's image isn't `:latest`. |
+| `401 Wrong API key` | The key in the app doesn't match `SW_API_KEY`. |
+| `429 Too many wrong keys` | Ten wrong keys in ten minutes from one address. Wait ten minutes. |
+| A source shows `Paused until hh:mm so the account isn't locked` | The service refused the sign-in. Fix the password in the settings (that lifts the pause), or `POST /api/v1/refresh` to try again now. |
+| SolarEdge local or Sungrow/Sigenergy/FoxESS Modbus unreachable | Your Docker host must reach the inverter's IP on your network (test with `nc -vz <ip> 1502` from the Docker host), and only one Modbus client can be connected: turn off local polling in the phone app or anything else. |
+| Tesla Wall Connector doesn't answer | Your Docker host must reach it on HTTP port 80 (test with `curl http://<ip>/api/1/vitals` from the Docker host). Only the Gen 3 (Wi-Fi) model can be read. |
+| Fronius Wattpilot doesn't answer | Your Docker host must reach it on HTTP port 80 (it uses a WebSocket at `ws://<ip>/ws`). "Turned down the password" means the password set in the Solar.wattpilot app is wrong. |
+| Ohme, Easee or Wallbox shows a sign-in error | These are read through each brand's cloud with the app's own login, so your Docker host needs internet access. Check the login in the brand's app; Wallbox also needs the charger's serial number. They're read every 30 s (Ohme, Easee) or 60 s (Wallbox). |
+| Amber prices show a token error | The token comes from app.amber.com.au → Developers and is shown once; make a new one if needed. Prices are read every 5 minutes, and your Docker host needs internet access. |
+| OCPP charger never connects | Map the OCPP port in the stack (`"9000:9000"`) and set the charger's OCPP server to `ws://<your Docker host's address>:9000/ocpp` with OCPP 1.6J. The log shows `Charger <id> connected` when it works. `SW_OCPP_PORT=0` turns the endpoint off. |
+| Sigen DC or AC charger doesn't answer | It's read through the Sigenergy address at the inverter's device address (DC, usually 1) or the AC charger's own address set in mySigen (1-246). Sigenergy allows only a few Modbus connections, so read it from the server or the phone, not both. |
+| Enphase doesn't answer | Your Docker host must reach the IQ Gateway on HTTPS port 443 (test with `curl -k https://<ip>/info` from the Docker host). "Refused the token": tokens last a year; get a new one from entrez.enphaseenergy.com. |
+| Deye / Sunsynk (Solarman logger) doesn't answer | Your Docker host must reach the logger on TCP port 8899 (test with `nc -vz <ip> 8899` from the Docker host), and the logger serial must be the logger's own (on the stick's label), not the inverter's. |
+| Huawei doesn't answer | Modbus TCP must be switched on in FusionSolar (SDongle → Modbus TCP → Enable (unrestricted)). The SDongle allows only one Modbus client, so read it from the server or the phone, not both. |
+| SMA doesn't answer | Modbus TCP must be switched on in the inverter's web page (Device parameters → External communication → Modbus → TCP server), and the device address is 3 unless changed. |
+| Alpha ESS refuses the key | The developer ID and secret come from open.alphaess.com, and the system has to be added there with its serial and check code. AlphaCloud allows one call every 10 seconds per system. |
+| Tesla Fleet API says the app isn't registered | Tesla fetches `https://<domain>/.well-known/appspecific/com.tesla.3p.public-key.pem` when you tap Register with Tesla. The server serves the key pasted in Settings there without the API key; with Cloudflare Access, add a Bypass policy for that path. |
+| Fronius doesn't answer | Your Docker host must reach the inverter on HTTP port 80 (test with `curl http://<ip>/solar_api/v1/GetPowerFlowRealtimeData.fcgi` from the Docker host). On a GEN24, switch on Solar API in its web page under Communication. |
+| GoodWe on the home network doesn't answer | Your Docker host must reach the inverter's dongle on UDP port 8899 (or TCP 502 if you chose Modbus TCP). Docker's default bridge network is fine for this. Check the inverter type matches the model, and that no other app is polling the dongle very often. |

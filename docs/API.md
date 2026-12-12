@@ -1,0 +1,143 @@
+# SolarWatch server API (v1)
+
+Every `/api/v1` request needs the API key, as `X-Api-Key: <key>` (preferred,
+since Cloudflare Access can use `Authorization` itself) or
+`Authorization: Bearer <key>`. Through Cloudflare Access, also send
+`CF-Access-Client-Id` and `CF-Access-Client-Secret`.
+
+Conventions: times are epoch milliseconds (UTC); `from`/`to` also accept ISO
+times like `2026-12-11T00:00:00Z`. Days are ISO dates in the server's time
+zone. Power in watts, energy in kWh, money in dollars. Grid positive =
+importing, battery positive = discharging. Errors come back as
+`{"error": "plain words"}` with a 4xx/5xx status.
+
+## Status
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /health` | No key needed. `{"ok":true}` when the server is up. |
+| `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time. |
+| `GET /api/v1/live` | The latest balance (`snapshot`), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
+| `POST /api/v1/refresh` | Restarts every poller and lifts any pause after a refused sign-in. |
+
+## Tesla public key
+
+`GET /.well-known/appspecific/com.tesla.3p.public-key.pem` (no API key) serves `teslaFleetPublicKey` from the settings, so Tesla can check the domain of the owner's Fleet API app when it's registered. 404 when none is set.
+
+## OCPP (separate port)
+
+`ws://<server>:9000/ocpp/<charge point ID>` (port `SW_OCPP_PORT`, default 9000, `0` = off) is an OCPP 1.6J central system for EV chargers, with subprotocol `ocpp1.6`. It has no API key: keep it on the home network. It answers `BootNotification`, `Heartbeat`, `StatusNotification`, `MeterValues`, `Start/StopTransaction`, `Authorize` (always accepted) and `DataTransfer` (`UnknownVendorId`), and asks each charger for `MeterValueSampleInterval=10`. The charger shows in `/api/v1/live` as `OCPP_CHARGER` once `ocppEnabled` is set (and `ocppChargePointId`, if more than one charger connects).
+
+## History
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/history/samples?from&to[&filled=true]` | Minute readings (at most 62 days). `filled=true` adds worked-out readings across gaps, flagged `estimated`, exactly as the app's Trends tab. |
+| `POST /api/v1/history/samples` | Adds or replaces readings: a JSON array of the same objects (up to 200,000 per request). Roll-ups for those days are rebuilt within 5 minutes. |
+| `GET /api/v1/history/raw?from&to` | Every 10-second tick (at most 3 days; kept for `SW_RAW_RETENTION_DAYS`, 14 by default). |
+| `GET /api/v1/history/points?from&to` / `POST` | The sources' own history (Zappi minutes, SolarEdge website quarter-hours) used to fill gaps. |
+| `GET /api/v1/history/rollups?period=5m\|hour&from&to` | Energy per 5 minutes (up to 62 days) or per hour (up to 400 days): `solarKWh`, `homeKWh`, `gridImportKWh`, `gridExportKWh`, `batteryChargeKWh`, `batteryDischargeKWh`, `evKWh`, average `socPct`, and `coveredS`/`estimatedS` seconds. |
+| `GET /api/v1/history/days?from=YYYY-MM-DD&to=YYYY-MM-DD` | Daily totals with money: the energies above plus `exportEarnings`, `importCost`, `supplyCharge`, `net`, `selfPoweredPct`, `coveredHours`, `estimatedHours`. |
+| `POST /api/v1/history/rebuild?from&to` | Rebuilds roll-ups for those days now (dates; defaults to all history). Needed after changing tariffs if you want past days repriced. |
+
+## Settings
+
+The settings use the same field names as the app's settings backup.
+Passwords, keys and tokens come back as `********` unless you ask with
+`?reveal=true`; sending `********` back leaves the stored value unchanged.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/settings[?reveal=true]` | All settings. |
+| `PATCH /api/v1/settings` | Changes only the fields sent, e.g. `{"zappiEnabled": false}`. |
+| `PUT /api/v1/settings` | Replaces all settings; fields not sent go back to their defaults (masked secrets are kept). |
+| `POST /api/v1/settings/import-backup` | `{"file": "<contents of the app's backup file>", "passphrase": "..."}`. |
+| `GET /api/v1/goodwe/stations` | Lists the SEMS+ stations for the saved GoodWe login. |
+| `POST /api/v1/solaredge/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to SolarEdge. |
+| `POST /api/v1/solaredge/sign-in/complete` | `{"redirect": "<the address the browser ended up on>"}` finishes the sign-in. |
+
+Changing connection settings restarts the pollers. Changing a login lifts
+that account's sign-in pause.
+
+## Settings backups from the app
+
+The app can keep its passphrase-protected settings backups on the server.
+They're stored as plain files in `<data>/backups` (the `backups` folder in the
+server's data folder), so they can be copied like any other file. The server only stores them; it can't open them without the passphrase.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/backups` | Lists them, newest first: `[{"name", "size", "modified"}]` (`modified` in epoch milliseconds). |
+| `PUT /api/v1/backups/{name}` | Saves the request body (the backup file's contents) as `{name}`, adding `.json` if it's missing. Replaces a file of the same name. At most 2 MB; it must be a SolarWatch backup file. |
+| `GET /api/v1/backups/{name}` | Returns the file's contents. |
+| `DELETE /api/v1/backups/{name}` | Deletes it. |
+
+Names may use letters, numbers, dots, dashes and underscores, start with a
+letter or number, and end in `.json` (at most 100 characters).
+
+## Updating the server through Portainer
+
+The server can update itself by asking Portainer (on the home network) to
+redeploy its stack with the image pulled again, like **Update the stack**
+with **Re-pull image** on. The Portainer details are stored encrypted; the
+token is never returned.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/update` | `{"version", "portainer": {"url", "tokenSet", "trustSelfSigned", "stackId", "stackName", "endpointId"}, "state", "message", "startedAt", "fromVersion", "targetVersion", "health", "cleanup"}`. `state` is `idle`, `running`, `failed` or `done` for the last update. `health` is the server container's health as Portainer reports it (`healthy`, `starting`, `unhealthy`, or `running` when there's no health check; `null` when Portainer isn't set up or can't be reached). `cleanup` says what happened to the old image. |
+| `PUT /api/v1/update/portainer` | Saves `{"url", "token", "trustSelfSigned", "stackId", "stackName", "endpointId"}`. A blank or `********` token keeps the saved one. `endpointId` is optional (the stack's own environment is used). Returns the same as `GET /api/v1/update`. |
+| `POST /api/v1/update/portainer/stacks` | Lists Portainer's stacks using `{"url", "token", "trustSelfSigned"}` (a blank or `********` token uses the saved one): `[{"id", "name", "endpointId", "git", "status"}]`. Also tests the connection. |
+| `POST /api/v1/update/preview` | `{"targetVersion", "composeChanges"}`: what the update would add to the stack, without doing it. Returns `{"items": [{"kind", "text"}]}`, where `kind` is `add`, `kept` (something is already there and stays as it is) or `clash` (needs the person: a host port already in use, a stack variable with no default, a Git stack, or a section written on one line). |
+| `POST /api/v1/update` | `{"targetVersion": "0.0.4", "composeChanges": [...]}` (both optional). `composeChanges` is the `changes` list of the new release's `deploy/compose-changes.json`. Answers `202` at once, then asks Portainer to redeploy; the server restarts within a few minutes. `409` if an update is already running, `400` if Portainer isn't set up. After the restart, `GET /api/v1/update` shows `done`, or `failed` with the reason. |
+
+Web editor stacks are redeployed with their current compose file and
+environment variables; Git stacks through Portainer's Git redeploy.
+
+With `composeChanges`, the server adds the changes that are due (newer than
+the running version, up to `targetVersion`) to the stack before redeploying:
+new environment variables, ports, volumes and labels go into the compose file
+as extra lines inside their sections, and new stack variables are added to
+Portainer's environment variables. Nothing is removed or replaced: a variable,
+port target or volume target that's already there is left as it is, and
+clashes are skipped. The stack's compose file and variables are saved first to
+`<data>/compose-backups/stack-<id>-<time>-before-update.yml` and `.env`.
+`GET /api/v1/update` then lists what was done in `stackChanges` and names the
+backup in `stackBackup`.
+
+Before redeploying, the server notes the image its container runs. After the
+restart, once Portainer reports the new container healthy (it waits up to 5
+minutes), it deletes that old image through Portainer. An image another
+container still uses is left alone. The server finds its own container by its
+ID (the container's hostname) or else by the name `solarwatch-server`.
+
+## Logs
+
+`GET /api/v1/logging` returns the log levels and files:
+`{"level": "INFO", "defaultLevel": "INFO", "chosenInApp": false, "appLevel": "INFO", "folder": "/data/logs", "writing": true, "serverLogBytes": n, "appLogBytes": n}`.
+`defaultLevel` is `SW_LOG_LEVEL`; `level` is what the server uses now.
+
+`PUT /api/v1/logging` with `{"level": "DEBUG"}` and/or `{"appLevel": "WARN"}`
+changes them (levels `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`, and `OFF` for
+the app only) and keeps the choice in the database. Returns the same as `GET`.
+
+`GET /api/v1/logs?file=server|app&lines=400&min=WARN` returns
+`{"file": "server", "text": "..."}` with the last `lines` lines (at most 5000)
+of `server.log` or `app.log`. With `min`, only entries at that level or worse,
+each with its stack trace.
+
+`POST /api/v1/logs/app` takes the app's log lines as plain text (at most 2 MB),
+already formatted as `yyyy-MM-dd HH:mm:ss.SSS LEVEL Tag - message` with
+secrets hidden, and adds them to `app.log` (unless the app level is `OFF`).
+Returns `{"ok": true, "appLevel": "INFO"}` so the app picks up the level.
+
+## Export and import
+
+`GET /api/v1/export[?secrets=true]` streams a gzipped JSON Lines file: a
+header line (`format`, `version`, `settings`, `learned`), then one line per
+minute reading (`{"t":"s", ...SampleDto}`) and per source history point
+(`{"t":"p", ...PointDto}`). Secrets are masked unless `secrets=true`.
+
+`POST /api/v1/import[?settings=true]` takes the same file, gzipped or not.
+Readings are merged (a reading at the same time is replaced). The header's
+settings and learned values are applied only with `settings=true`. Returns
+`{"samples": n, "points": n, "settings": bool, "from": ms, "to": ms}`.
