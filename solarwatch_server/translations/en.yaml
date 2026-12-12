@@ -1,0 +1,16 @@
+configuration:
+  api_key:
+    name: API key
+    description: The key the SolarWatch app sends (at least 24 random characters). Enter the same key in the app under Settings > SolarWatch server.
+  secret_key:
+    name: Secret key
+    description: Encrypts the stored passwords and tokens (at least 32 random characters). Keep a copy somewhere safe; without it the stored passwords can't be read.
+  web_password:
+    name: Web password
+    description: Optional. Only needed to open the dashboard outside Home Assistant (at http://<address>:8787). Inside Home Assistant, open SolarWatch in the sidebar.
+  log_level:
+    name: Log level
+    description: How much the server logs until a level is chosen in the app.
+network:
+  8080/tcp: The SolarWatch app connects here.
+  9000/tcp: EV chargers that speak OCPP 1.6J. Set a port to turn it on.

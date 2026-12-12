@@ -1,0 +1,131 @@
+# What's new
+
+Each release gets a section here. Add changes under "Unreleased" as they're
+merged; the "Build image" workflow turns that heading into the new version
+number. Keep entries short and written for the person running the server.
+
+## Unreleased
+
+## 0.4.10 (2026-12-13)
+
+- The server can run as a Home Assistant add-on: add `https://github.com/bwrk85/SolarWatch-server-releases` under Settings > Add-ons > Add-on Store > Repositories in Home Assistant and install SolarWatch server. The dashboard opens from Home Assistant's sidebar, Home Assistant keeps it up to date and backs it up, and it uses Home Assistant's MQTT broker by itself.
+- New: Home Assistant sensors over MQTT. Switch it on in the app (Settings > SolarWatch server > Home Assistant (MQTT)) and a SolarWatch device appears in Home Assistant with solar, home, grid, battery and EV figures, and kWh totals ready for the Energy dashboard. Off unless you switch it on.
+- The server image now also runs on 64-bit ARM, such as a Raspberry Pi 4 or 5 with a 64-bit OS. It's the same image name: Docker picks the right version for your computer, so existing setups don't change.
+
+## 0.4.9 (2026-12-13)
+
+- Old server images no longer pile up in Portainer after updates. Once the server is healthy it removes every old, untagged SolarWatch server image that no container uses, including the ones left by earlier updates, each time it starts. You can turn this off in the app under Settings → App updates → SolarWatch server.
+- Clearer Help on the web page, matching the app's, and setup guide fixes: the Settings paths match the app's screens.
+
+## 0.4.8 (2026-12-12)
+
+- The web House view now shows the weather from the forecast for your home (clouds, overcast, rain, snow with snow on the roofs, fog and storms), and the moon shows its real shape each night, lit from the correct side for your hemisphere. It uses Open-Meteo, a free weather service with no key, so the server needs internet access for it.
+
+## 0.4.7 (2026-12-12)
+
+- The web Help no longer mentions GitHub tokens for app updates: the release pages are public, so there's nothing to set up.
+
+## 0.4.6 (2026-12-12)
+
+- The web Help now explains that the app asks before updating the server (Update now, Later or Skip) instead of updating it automatically.
+
+## 0.4.5 (2026-12-12)
+
+- The web interface now shows the app's animated House view, with the figures and the flowing dots updating live every 10 seconds. The sky follows sunrise and sunset at the location saved in the app.
+- Web graphs can show a day, 3 days, a week or a month, with power curves, hourly or daily energy bars, totals and a day-by-day table.
+- New EV charging section on the web: each charger's power, plug status and session energy, the car's charge level, and how much was charged each day.
+- Download your history as a CSV file from the web interface, every minute, 5 minutes, hourly, daily or monthly.
+- All of the app's Help topics are on the web interface's new Help page, with a search box.
+
+## 0.4.4 (2026-12-12)
+
+- Fixed signing in to the web interface: pressing Sign in just showed the sign-in page again. The browser's sign-in was wrongly taken for one from another site.
+
+## 0.4.3 (2026-12-12)
+
+- New web interface: open the server's address in a browser, sign in with a password, and see live power, each day's power curve and totals, the last 30 days and how each source is doing. It's off until you set `SW_WEB_PASSWORD`, and it can only read: settings, logs, backups and updates still need the app's API key. The setup guide explains how to let your browser through Cloudflare Access while the app keeps using its service token.
+
+## 0.4.2 (2026-12-12)
+
+- Fixed GoodWe inverters on Modbus TCP port 502 never answering the server: each request now goes out in one piece, which GoodWe's Wi-Fi/LAN dongles need. Local SolarEdge and other Modbus TCP readers benefit too.
+
+- Clearer log messages when an inverter on your home network doesn't answer: they now say whether nothing was at the address or the inverter took the connection but Modbus TCP is switched off. The setup guide has a new section on checking the server can reach a device, including Docker network clashes.
+
+## 0.4.1 (2026-12-12)
+
+- The setup guide no longer assumes a particular NAS. It now covers installing Docker and Portainer on Linux or Windows, and the compose file has a fixed data folder and port to edit directly instead of the SW_DATA_PATH and SW_HOST_PORT variables. Existing stacks keep working as they are.
+- The server image is now public (ghcr.io/bwrk85/solarwatch-server), so Portainer can pull it without a GitHub token. The compose file, setup guide and release notes are published at github.com/bwrk85/SolarWatch-server-releases.
+- A new server starts with every system switched off, and with no feed-in tariff until you enter yours.
+
+## 0.4.0 (2026-12-12)
+
+- In-app updates can now add what a new version needs to your Portainer stack, such as new environment variables, ports or volumes. The new lines go into the compose file next to yours; nothing of yours is changed or removed, and clashes (like a port that's already taken) are shown in the app instead of applied. The compose file and variables are backed up to `compose-backups` in the data folder first.
+- The server keeps logs in the data folder (logs/server.log, and logs/app.log for the app's activity) that roll over daily, are compressed, and are capped at 14 days and 100 MB each. Choose how much it logs in the app (Settings → SolarWatch server → Logs) or with SW_LOG_LEVEL; Detailed logs every call to your devices and cloud accounts with its result and time. Passwords and keys are hidden.
+
+## 0.3.0 (not released)
+
+- No release was made as 0.3.0. The version number moved up from 0.0.7 so that the server and the app both become 0.4.0 together.
+
+## 0.0.7 (2026-12-12)
+
+- After updating itself through Portainer, the server removes the old image from the NAS once the new container's health check passes, so old versions don't pile up.
+- The update status now includes the container's health as Portainer reports it, so the app can wait until the new server is healthy before it installs its own update.
+- The car charge estimate takes efficiency as kWh per 100 km, or miles per kWh if you choose miles in the app. Settings saved earlier are converted automatically.
+
+## 0.0.6 (2026-12-12)
+
+- Reads Amber Electric live and forecast prices for the app.
+
+- Works out the car charge estimate from EV charging, so it keeps counting while the phone is away.
+
+- Reads a Powerwall 3 and Tesla cars through Tesla's Fleet API, and can host the Tesla developer app's public key at /.well-known.
+- The server can read Ohme, Easee and Wallbox chargers through their cloud accounts.
+
+- EV chargers that speak OCPP 1.6J can connect to the server on port 9000 (`SW_OCPP_PORT`) and show up as a charger.
+
+- The server can read a Fronius Wattpilot EV charger on your network.
+
+- Reads Alpha ESS through AlphaCloud's Open API, using the app's new Alpha ESS settings.
+- Reads SMA inverters over SMA Modbus, using the app's new SMA settings.
+- Reads Huawei SUN2000 / LUNA2000 over Modbus TCP, using the app's new Huawei settings.
+- Reads Deye and Sunsynk hybrids through their Solarman logger (port 8899), using the app's new Deye / Sunsynk settings.
+- Reads an Enphase IQ Gateway (Envoy), using the app's new Enphase settings.
+- Reads Sigen DC and AC EV chargers, using the app's new Sigen EV charger settings.
+- FoxESS can be read on home Wi-Fi (Modbus on the inverter's LAN port) instead of FoxESS Cloud, using the app's new FoxESS address setting.
+- Sungrow SG string inverters can now be read, using the app's new "It's an SG string inverter" setting.
+- Reads a GoodWe straight from its dongle on your home network every 10 seconds when the app's GoodWe setting is "Home Wi-Fi", with SEMS+ as a fallback if you chose that too. The server's container needs to reach the inverter on UDP port 8899 (or TCP 502).
+- Reads a SolarEdge's grid meter and StorEdge battery over Modbus when "Also read the grid meter and battery" is switched on in the app, so a SolarEdge can be the primary inverter.
+- Reads a Tesla Wall Connector Gen 3 on your home network when it's switched on in the app: charging power, plug status and session energy, every 10 seconds.
+- Reads Fronius inverters (Primo, Symo, GEN24) through their Solar API on your home network when Fronius is switched on in the app: solar, the Smart Meter and a GEN24 battery.
+
+## 0.0.5 (2026-12-11)
+
+- The server can now be updated from the app (Settings → App updates). The server asks Portainer on your home network to pull the new image and redeploy its stack, so Portainer doesn't need to be on the internet. Set up the Portainer address and access token from the app; they're stored encrypted. See "Updating" in docs/DEPLOY.md.
+
+## 0.0.4 (2026-12-11)
+
+- Home use is no longer recorded as 0 W when the sources were read at different moments. The server uses the inverter's own grid meter when the Zappi reading doesn't add up, and leaves home use blank if nothing does.
+- When the readings don't add up, the server reads the mySolarEdge website again straight away instead of waiting for its next minute (at most once every two minutes).
+
+- The compose file now shows the health check and an optional autoheal label, and the deploy guide explains how the health check works and how to restart the container automatically when it's unhealthy.
+
+## 0.0.3 (2026-12-11)
+
+- The app can now save its settings backups on the server. They're kept as files in the `backups` folder inside the data folder, so you can reach them from the NAS file share.
+
+## 0.0.2 (2026-12-11)
+
+- The live endpoint now also sends the exact readings in the app's own format, which the app's new "Use SolarWatch server" mode needs. Update the server before switching it on in the app.
+
+## 0.0.1 (2026-12-11)
+
+- First version of the SolarWatch server: it polls GoodWe SEMS+, SolarEdge (local Modbus, website and cloud), the Zappi, FoxESS, Sungrow, Tesla Powerwall and Sigenergy around the clock, exactly as the app does, and keeps the history even when your phone is off.
+- Stores a reading every 10 seconds (kept for two weeks), one a minute (kept for good), and 5-minute, hourly and daily totals with your feed-in and purchase tariffs worked out.
+- Fills gaps from the Zappi's and SolarEdge website's own history, like the app.
+- An API for live data, history, settings, and export and import of everything. Settings can be loaded straight from the app's settings backup file.
+- Every request needs your API key, and Cloudflare Access tokens can be checked too. Stored passwords and tokens are encrypted with a key that lives only in the container's settings.
+- Runs as one Docker container with a compose file for Portainer; see docs/DEPLOY.md.
+
+## 0.0.0 (2026-12-11)
+
+- Project set up.

@@ -1,0 +1,46 @@
+# The SolarWatch server as a Home Assistant add-on. It runs the same public
+# image as the Docker stack. The Build image workflow sets version to each
+# release when it publishes this folder to SolarWatch-server-releases.
+name: SolarWatch server
+version: "0.4.10"
+slug: solarwatch_server
+description: Polls your solar, battery and EV charger around the clock for the SolarWatch app, with sensors for Home Assistant's Energy dashboard
+url: https://github.com/bwrk85/SolarWatch-server-releases
+image: ghcr.io/bwrk85/solarwatch-server
+arch:
+  - amd64
+  - aarch64
+# The image has its own start script.
+init: false
+startup: application
+boot: auto
+# The web dashboard in Home Assistant's sidebar.
+ingress: true
+ingress_port: 8080
+panel_icon: mdi:solar-power
+panel_title: SolarWatch
+watchdog: http://[HOST]:[PORT:8080]/health
+ports:
+  8080/tcp: 8787
+  9000/tcp: null
+ports_description:
+  8080/tcp: The SolarWatch app connects here (http://<Home Assistant's address>:8787)
+  9000/tcp: EV chargers that speak OCPP 1.6J (ws://<Home Assistant's address>:9000/ocpp); set a port to turn it on
+# Uses Home Assistant's MQTT broker (the Mosquitto add-on) when there is one.
+services:
+  - mqtt:want
+# Stopped while Home Assistant backs it up, so the database is copied whole.
+backup: cold
+backup_exclude:
+  - "logs/*"
+  - "backups/*"
+options:
+  api_key: ""
+  secret_key: ""
+  web_password: ""
+  log_level: INFO
+schema:
+  api_key: password
+  secret_key: password
+  web_password: password?
+  log_level: list(ERROR|WARN|INFO|DEBUG|TRACE)

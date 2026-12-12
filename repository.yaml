@@ -1,0 +1,6 @@
+# Home Assistant add-on repository for the SolarWatch server.
+# Add https://github.com/bwrk85/SolarWatch-server-releases in Home Assistant:
+# Settings > Add-ons > Add-on Store > ⋮ > Repositories.
+name: SolarWatch
+url: https://github.com/bwrk85/SolarWatch-server-releases
+maintainer: SolarWatch

@@ -37,6 +37,13 @@ services:
       # Optional: how much the server logs (ERROR, WARN, INFO, DEBUG or TRACE) until
       # a level is chosen in the app. Logs go to logs/ in the data folder.
       SW_LOG_LEVEL: ${SW_LOG_LEVEL:-INFO}
+      # Optional: an MQTT broker for Home Assistant sensors. Usually you just enter
+      # the broker in the app (Settings > SolarWatch server > Home Assistant (MQTT));
+      # these are only used when the app leaves it blank. See docs/DEPLOY.md.
+      # SW_MQTT_HOST: 192.168.1.20
+      # SW_MQTT_PORT: 1883
+      # SW_MQTT_USERNAME: solarwatch
+      # SW_MQTT_PASSWORD: ${SW_MQTT_PASSWORD:-}
       # The user and group that should own the data folder (`id` on Linux shows
       # yours). The container fixes the folder's ownership when it starts.
       PUID: ${PUID:-1000}

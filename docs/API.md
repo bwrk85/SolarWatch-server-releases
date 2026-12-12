@@ -17,7 +17,7 @@ importing, battery positive = discharging. Errors come back as
 | Method and path | What it does |
 | --- | --- |
 | `GET /health` | No key needed. `{"ok":true}` when the server is up. |
-| `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time. |
+| `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time, `cloudflareAccessCheck`, and `homeAssistantAddon` (true when running as a Home Assistant add-on, which Home Assistant updates rather than Portainer). |
 | `GET /api/v1/live` | The latest balance (`snapshot`, which also has `layout`: `inverters`, `hasSolar`, `hasBattery`, `hasEvCharger`, and `plug`: whether a car is plugged in, in words), `sky` (`night`, `dayFraction` from 0 at sunrise to 1 at sunset, `moonPhase` from 0 new through 0.25 first quarter, 0.5 full and 0.75 last quarter, `moonName` such as `Waxing gibbous`, `south` (south of the equator, where a waxing moon is lit on the left), `located`, and `weather`: the forecast from Open-Meteo, or null without a location or forecast, with `label`, `condition` (`CLEAR`, `PARTLY_CLOUDY`, `CLOUDY`, `OVERCAST`, `FOG`, `DRIZZLE`, `RAIN`, `SNOW` or `THUNDERSTORM`), `cloudCoverPct`, `code` (WMO), `at`, and what the House view draws: `clouds` 0 to 7, and `grey`, `rain`, `snow` and `fog` from 0 to 1, and `lightning`; all worked out from the saved location, which isn't sent), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
 | `POST /api/v1/refresh` | Restarts every poller and lifts any pause after a refused sign-in. |
 
@@ -41,6 +41,45 @@ A signed-in browser may call only these, with the `sw_session` cookie and
 the header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 `/api/v1/live`, `/api/v1/history/samples`, `/api/v1/history/rollups`,
 `/api/v1/history/days` and `/api/v1/history/csv`. Anything else answers `403` without the API key.
+
+As a Home Assistant add-on, the dashboard also opens through Home Assistant's
+ingress (the SolarWatch panel in the sidebar). Home Assistant signs the person
+in, so requests from its ingress proxy (`172.30.32.2`, with an
+`X-Ingress-Path` header) need no web password or cookie, and may make the same
+read-only calls with `X-SolarWatch-Web: 1`. This only applies to the add-on.
+Links and redirects in the pages are relative so they work under ingress's
+path.
+
+## Home Assistant (MQTT)
+
+The server can publish its live figures and energy totals to an MQTT broker,
+announced with Home Assistant's MQTT discovery. Off until switched on.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/mqtt` | `{"settings": {"enabled", "host", "port", "tls", "username", "password", "topicPrefix", "discoveryPrefix", "intervalSeconds"}, "connected", "broker", "brokerFrom", "lastError", "lastPublished", "sensors", "serverBroker", "homeAssistantAddon"}`. The password comes back as `********` when one is saved. `broker` is the `host:port` in use; `brokerFrom` is `app` or `server` (from `SW_MQTT_HOST`, or Home Assistant's broker for the add-on); `serverBroker` is that server broker, used when `host` is blank. `sensors` counts the sensors announced so far. |
+| `PUT /api/v1/mqtt` | Saves the settings (same fields as `settings`; a missing or `********` password keeps the saved one) and reconnects. `400` with the reason if a value isn't valid. Answers like `GET`. |
+
+Topics, with the default prefix `solarwatch`: `solarwatch/status` is `online`
+or `offline` (retained, and the connection's last will);
+`solarwatch/sensor/<name>` holds each value as a plain number (retained);
+discovery goes to `homeassistant/sensor/solarwatch/<name>/config`. A sensor is
+announced once it first has a value, so a system without a battery or EV
+charger gets no battery or EV sensors. The sensors are announced again when
+Home Assistant publishes `online` on `homeassistant/status`.
+
+| Name | Unit | What it is |
+| --- | --- | --- |
+| `solar_power`, `home_power`, `consumption_power` | W | Solar, home use without the EV, and everything including the EV. |
+| `grid_power`, `grid_import_power`, `grid_export_power` | W | Grid (positive importing), and each direction on its own. |
+| `battery_power`, `battery_charge_power`, `battery_discharge_power` | W | Battery (positive discharging), and each direction on its own. |
+| `battery_level`, `car_battery_level` | % | Home battery and car charge. |
+| `ev_charge_power` | W | EV charging. |
+| `self_powered` | % | Share of use not drawn from the grid. |
+| `solar_energy`, `home_energy`, `grid_import_energy`, `grid_export_energy`, `battery_charge_energy`, `battery_discharge_energy`, `ev_charge_energy` | kWh | Totals that only go up (`total_increasing`), added up from the live power and kept across restarts, for Home Assistant's Energy dashboard. |
+
+Power sensors go unavailable if nothing new arrives for 3 publish intervals
+(at least 2 minutes).
 
 ## Tesla public key
 
@@ -107,12 +146,12 @@ token is never returned.
 
 | Method and path | What it does |
 | --- | --- |
-| `GET /api/v1/update` | `{"version", "portainer": {"url", "tokenSet", "trustSelfSigned", "stackId", "stackName", "endpointId"}, "state", "message", "startedAt", "fromVersion", "targetVersion", "health", "cleanup"}`. `state` is `idle`, `running`, `failed` or `done` for the last update. `health` is the server container's health as Portainer reports it (`healthy`, `starting`, `unhealthy`, or `running` when there's no health check; `null` when Portainer isn't set up or can't be reached). `cleanup` says what happened to the old image. `removeOldImages` says whether old images are removed (on unless turned off). |
+| `GET /api/v1/update` | `{"version", "portainer": {"url", "tokenSet", "trustSelfSigned", "stackId", "stackName", "endpointId"}, "state", "message", "startedAt", "fromVersion", "targetVersion", "health", "cleanup"}`. `state` is `idle`, `running`, `failed` or `done` for the last update. `health` is the server container's health as Portainer reports it (`healthy`, `starting`, `unhealthy`, or `running` when there's no health check; `null` when Portainer isn't set up or can't be reached). `cleanup` says what happened to the old image. `removeOldImages` says whether old images are removed (on unless turned off). `homeAssistantAddon` is true for the Home Assistant add-on, which doesn't use Portainer. |
 | `PUT /api/v1/update/cleanup` | `{"removeOldImages": false}` turns removing old server images off (`true` turns it back on). Answers like `GET /api/v1/update`. |
 | `PUT /api/v1/update/portainer` | Saves `{"url", "token", "trustSelfSigned", "stackId", "stackName", "endpointId"}`. A blank or `********` token keeps the saved one. `endpointId` is optional (the stack's own environment is used). Returns the same as `GET /api/v1/update`. |
 | `POST /api/v1/update/portainer/stacks` | Lists Portainer's stacks using `{"url", "token", "trustSelfSigned"}` (a blank or `********` token uses the saved one): `[{"id", "name", "endpointId", "git", "status"}]`. Also tests the connection. |
 | `POST /api/v1/update/preview` | `{"targetVersion", "composeChanges"}`: what the update would add to the stack, without doing it. Returns `{"items": [{"kind", "text"}]}`, where `kind` is `add`, `kept` (something is already there and stays as it is) or `clash` (needs the person: a host port already in use, a stack variable with no default, a Git stack, or a section written on one line). |
-| `POST /api/v1/update` | `{"targetVersion": "0.0.4", "composeChanges": [...]}` (both optional). `composeChanges` is the `changes` list of the new release's `deploy/compose-changes.json`. Answers `202` at once, then asks Portainer to redeploy; the server restarts within a few minutes. `409` if an update is already running, `400` if Portainer isn't set up. After the restart, `GET /api/v1/update` shows `done`, or `failed` with the reason. |
+| `POST /api/v1/update` | `{"targetVersion": "0.0.4", "composeChanges": [...]}` (both optional). `composeChanges` is the `changes` list of the new release's `deploy/compose-changes.json`. Answers `202` at once, then asks Portainer to redeploy; the server restarts within a few minutes. `409` if an update is already running or the server is a Home Assistant add-on (Home Assistant updates those), `400` if Portainer isn't set up. After the restart, `GET /api/v1/update` shows `done`, or `failed` with the reason. |
 
 Web editor stacks are redeployed with their current compose file and
 environment variables; Git stacks through Portainer's Git redeploy.

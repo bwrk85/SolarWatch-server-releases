@@ -4,11 +4,23 @@ This guide runs the server in Docker, managed with Portainer, and makes it
 reachable for the app through a Cloudflare tunnel, so no router ports are
 opened. Once Docker and Portainer are running, it takes about 20 minutes.
 
+**Running Home Assistant OS?** You can install the server as a Home Assistant
+add-on instead and skip Docker and Portainer: see
+[Home Assistant add-on](#home-assistant-add-on). To get SolarWatch's figures
+into Home Assistant from a Docker install, see
+[Home Assistant sensors (MQTT)](#home-assistant-sensors-mqtt-optional).
+
 ## What you need
 
-- **A computer that stays on**, with an x86-64 (Intel or AMD) processor: a
-  Linux PC or server, a mini PC, a NAS that runs Docker, or a Windows PC.
-  The server needs about 512 MB of memory and a little disk space.
+- **A computer that stays on**, with an x86-64 (Intel or AMD) or 64-bit ARM
+  processor: a Linux PC or server, a mini PC, a NAS that runs Docker, a
+  Windows PC, or a Raspberry Pi 4 or 5 running a 64-bit OS. The same image
+  works on all of them: Docker pulls the right version by itself.
+  The server needs about 512 MB of memory and a little disk space. For a box
+  that only runs Docker, Portainer, the server and cloudflared, 2 GB of memory
+  is enough and 4 GB is comfortable. On a Raspberry Pi, use an SSD (USB or
+  NVMe) rather than an SD card: the database is written every few seconds,
+  which wears SD cards out.
 - **Docker** with **Portainer CE** to manage it. [Step 0](#0-set-up-docker-and-portainer)
   shows how to install both on Linux or Windows. Plain `docker compose`
   works too if you prefer the command line.
@@ -43,6 +55,9 @@ Skip this if you already have Docker and Portainer running.
 ### On Linux
 
 These steps suit Ubuntu, Debian and most other distributions.
+On a Raspberry Pi 4 or 5, install **Raspberry Pi OS Lite (64-bit)** with
+Raspberry Pi Imager (the 32-bit OS won't run the server), boot it from an
+SSD if you can, then follow the same steps.
 
 1. Install Docker with its official script, then let your user run it:
 
@@ -382,11 +397,86 @@ The server accepts every charger and RFID tag and only watches: it asks the
 charger for meter values every 10 seconds, and never starts or stops
 charging.
 
+## Home Assistant add-on
+
+On Home Assistant OS or a Supervised install (the ones with an Add-on Store),
+the server can run as an add-on instead of a Docker stack. It's the same
+image and the same server, on 64-bit Intel/AMD or 64-bit ARM (Raspberry Pi 4
+or 5). The add-on's Documentation tab has the full guide; in short:
+
+1. **Settings > Add-ons > Add-on Store > ⋮ > Repositories**, add
+   `https://github.com/bwrk85/SolarWatch-server-releases`.
+2. Install **SolarWatch server**. On its **Configuration** tab set the
+   **API key** (24+ random characters) and **Secret key** (32+), and
+   optionally a **Web password** for opening the dashboard outside Home
+   Assistant. Save, turn on **Show in sidebar** and **Start**.
+3. In the app, **Settings > SolarWatch server > Use a SolarWatch server**:
+   server address `http://<Home Assistant's address>:8787`, the API key,
+   **Test connection**, then **Use SolarWatch server**.
+
+Differences from the Docker stack:
+
+- The dashboard opens from **SolarWatch** in Home Assistant's sidebar, and
+  Home Assistant signs you in. The web password is only for port 8787.
+- Home Assistant updates the add-on (Settings > Updates). The app's
+  **Update server** and **Remove old server images** controls are for
+  Portainer, so the app hides them for an add-on.
+- The data lives in the add-on's own folder and is part of Home Assistant's
+  backups (the add-on stops for a moment while it's backed up).
+- OCPP chargers need a port set for **9000/tcp** under **Network** on the
+  add-on's Configuration tab; it's off to start with.
+- If the Mosquitto broker add-on is installed, the server uses it for MQTT
+  without any broker details (restart the SolarWatch add-on after installing
+  Mosquitto).
+- Environment variables other than the four options (API key, secret key,
+  web password, log level) aren't available; the defaults apply.
+
+## Home Assistant sensors (MQTT, optional)
+
+The server can publish its live figures and energy totals to an MQTT broker,
+and Home Assistant adds them by itself (MQTT discovery) as a device called
+**SolarWatch**: solar, home, grid import and export, battery power and
+level, EV charging, self-powered share, and kWh totals for the Energy
+dashboard. It's off until you switch it on.
+
+1. You need an MQTT broker that Home Assistant uses, usually the **Mosquitto
+   broker** add-on with the **MQTT** integration. For the add-on, make a Home
+   Assistant user for SolarWatch (Settings > People > Users) and use its name
+   and password below.
+2. In the app, open **Settings > SolarWatch server > Home Assistant (MQTT)**,
+   switch on **Publish to MQTT**, enter the broker's address (your Home
+   Assistant's address for the Mosquitto add-on), port `1883`, and the user
+   name and password, and tap **Save**. For the SolarWatch add-on, or when
+   the stack sets `SW_MQTT_HOST`, leave the broker blank.
+3. The status line under the switch says **Connected** and how many sensors
+   were sent. In Home Assistant they're under **Settings > Devices & services
+   > MQTT > SolarWatch**.
+4. For the Energy dashboard (**Settings > Dashboards > Energy**) pick *Grid
+   import energy* for grid consumption, *Grid export energy* for return to
+   grid, *Solar energy* for solar production, *Battery charge energy* and
+   *Battery discharge energy* for the home battery, and *EV charging energy*
+   as an individual device.
+
+The energy totals start at 0 and only go up; Home Assistant works out each
+hour's and day's share from them. They're kept in the server's database, so a
+restart doesn't reset them. The topics and sensors are listed in
+[API.md](API.md#home-assistant-mqtt).
+
+**If it doesn't connect:** the status line gives the reason. *Nothing
+answered* means the address or port is wrong, the broker isn't running, or
+the container can't reach it (from inside a container, `localhost` is the
+container itself: use the computer's address). *Refused the username or
+password* means the login is wrong; for the Mosquitto add-on use a Home
+Assistant user, not the broker's own options. If the sensors don't appear in
+Home Assistant, check the MQTT integration is set up and its discovery is on.
+
 ## Updating
 
 New versions are published as the `latest` image, and their notes are on the
 [releases page](https://github.com/bwrk85/SolarWatch-server-releases/releases).
 Update the server either from the app or in Portainer. The database is kept and upgraded in place either way.
+(The Home Assistant add-on is updated by Home Assistant instead, under
+Settings > Updates.)
 
 **From the app (works away from home).** The app's **Settings > App
 updates** shows the server's version next to the newest release and has an

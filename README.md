@@ -7,7 +7,8 @@ You don't need it to use the app. It helps if you want:
 - history with no gaps when your phone is off or away,
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
-- a password-protected dashboard in your web browser, with the same House view, graphs and Help as the app.
+- a password-protected dashboard in your web browser, with the same House view, graphs and Help as the app,
+- Home Assistant: run it as a Home Assistant add-on with the dashboard in the sidebar, and get solar, home, battery, grid and EV sensors (with kWh totals for the Energy dashboard) over MQTT.
 
 ## Set it up
 
@@ -19,7 +20,17 @@ The image is public, so no GitHub account or token is needed:
 ghcr.io/bwrk85/solarwatch-server:latest
 ```
 
-It runs on x86-64 (Intel or AMD) computers and needs about 512 MB of memory.
+It runs on x86-64 (Intel or AMD) computers and on 64-bit ARM boards such as the Raspberry Pi 4 or 5 (with a 64-bit OS). The same image works on both: Docker picks the right one. It needs about 512 MB of memory.
+
+## Home Assistant add-on
+
+On Home Assistant OS or Supervised, add this repository in **Settings > Add-ons > Add-on Store > ⋮ > Repositories**:
+
+```
+https://github.com/bwrk85/SolarWatch-server-releases
+```
+
+then install **SolarWatch server**. Its Documentation tab walks you through the rest. It runs the same image on 64-bit Intel/AMD and 64-bit ARM (Raspberry Pi 4 or 5), and Home Assistant updates it. For MQTT sensors from a Docker install, see [docs/DEPLOY.md](docs/DEPLOY.md#home-assistant-sensors-mqtt-optional).
 
 ## Updates
 
@@ -34,5 +45,6 @@ New versions are listed under [Releases](../../releases). Once the server is set
 | `docs/DEPLOY.md` | The setup guide. |
 | `docs/API.md` | The server's API, for the curious. |
 | `deploy/compose-changes.json` | What each version adds to the stack, read by the app's updater. |
+| `repository.yaml`, `solarwatch_server/` | The Home Assistant add-on repository and the add-on. |
 
 These files are copied here from each release, so they always match the newest image.
