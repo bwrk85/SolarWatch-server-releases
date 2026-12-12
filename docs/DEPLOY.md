@@ -256,9 +256,16 @@ export and import, and updates still need the app's API key, so the API stays
 as locked down as before.
 
 The House view's sky follows sunrise and sunset at the location saved in the
-app's settings (Settings > App > Sunrise and sunset). The location itself
-isn't sent to the browser, only whether it's day or night. Without one, night
-is guessed from the solar output.
+app's settings (Settings > App > Sunrise and sunset), with the moon in its
+real phase and the forecast weather there: clouds, overcast, rain, snow, fog
+or a storm. The location itself isn't sent to the browser, only whether it's
+day or night and the weather. Without one, night is guessed from the solar
+output and there's no weather.
+
+The weather comes from Open-Meteo (open-meteo.com), a free service with no
+account or key. The server asks it about every 20 minutes, sending only the
+rough location (2 decimal places, about a kilometre), so the Docker host needs
+internet access for it. Without a forecast the sky is simply drawn clear.
 
 ### Turn it on
 
