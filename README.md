@@ -26,7 +26,7 @@ It runs on x86-64 (Intel or AMD) computers and on 64-bit ARM boards such as the 
 
 ## Home Assistant add-on
 
-On Home Assistant OS or Supervised, add this repository in **Settings > Add-ons > Add-on Store > ⋮ > Repositories**:
+On Home Assistant OS or Supervised, add this repository in **Settings > Apps > Install app** (bottom right) **> ⋮** (top right) **> Repositories** (before Home Assistant 2026.2: **Settings > Add-ons > Add-on Store > ⋮ > Repositories**):
 
 ```
 https://github.com/bwrk85/SolarWatch-server-releases

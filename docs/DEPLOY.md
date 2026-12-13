@@ -439,13 +439,18 @@ charging.
 
 ## Home Assistant add-on
 
-On Home Assistant OS or a Supervised install (the ones with an Add-on Store),
+On Home Assistant OS or a Supervised install (the ones with an app store under
+**Settings > Apps**; before Home Assistant 2026.2 apps were called add-ons),
 the server can run as an add-on instead of a Docker stack. It's the same
 image and the same server, on 64-bit Intel/AMD or 64-bit ARM (Raspberry Pi 4
 or 5). The add-on's Documentation tab has the full guide; in short:
 
-1. **Settings > Add-ons > Add-on Store > ⋮ > Repositories**, add
-   `https://github.com/bwrk85/SolarWatch-server-releases`.
+1. **Settings > Apps**, press **Install app** (bottom right), then the **⋮**
+   menu (top right) **> Repositories**. Add
+   `https://github.com/bwrk85/SolarWatch-server-releases`, close the box and
+   refresh; **SolarWatch server** appears in the store. On Home Assistant
+   older than 2026.2 the path is **Settings > Add-ons > Add-on Store > ⋮ >
+   Repositories**.
 2. Install **SolarWatch server**. On its **Configuration** tab set the
    **API key** (24+ random characters) and **Secret key** (32+), and
    optionally a **Web password** for opening the dashboard outside Home
