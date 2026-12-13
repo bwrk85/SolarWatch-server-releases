@@ -5,14 +5,18 @@ its own Docker stack. It's the same server: it polls every source the
 SolarWatch app supports (inverters, batteries, EV chargers, cars and Amber
 prices) around the clock, keeps the history, and the phone app shows its data.
 
-It needs Home Assistant OS or a Supervised install (the ones with an Add-on
-Store), on a 64-bit Intel/AMD computer or a 64-bit ARM board such as a
+It needs Home Assistant OS or a Supervised install (the ones with **Settings >
+Apps**), on a 64-bit Intel/AMD computer or a 64-bit ARM board such as a
 Raspberry Pi 4 or 5.
 
 ## Installing
 
-1. In Home Assistant open **Settings > Add-ons > Add-on Store**, then the
-   **⋮** menu at the top right > **Repositories**.
+Home Assistant 2026.2 renamed add-ons to apps. These steps use the new names;
+on older versions, read **Settings > Add-ons > Add-on Store** for **Settings >
+Apps > Install app**.
+
+1. In Home Assistant open **Settings > Apps**, press **Install app** at the
+   bottom right, then the **⋮** menu at the top right > **Repositories**.
 2. Add `https://github.com/bwrk85/SolarWatch-server-releases` and close the
    box. **SolarWatch server** appears in the store (refresh the page if not).
 3. Open it and press **Install**.
@@ -62,7 +66,7 @@ and Help.
 The server can publish its live figures and energy totals to MQTT, and Home
 Assistant adds them by itself as a device called **SolarWatch**.
 
-1. Install the **Mosquitto broker** add-on (Settings > Add-ons > Add-on Store)
+1. Install the **Mosquitto broker** add-on (Settings > Apps > Install app)
    and start it, then add the **MQTT** integration when Home Assistant offers
    it (Settings > Devices & services).
 2. Restart the SolarWatch server add-on so it picks up the broker.
