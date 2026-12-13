@@ -6,10 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.5.4 (2026-12-13)
+
+- New This bill so far card on the dashboard: what grid power has cost since your bill started, the supply charges, what exports earned and your net, and how many days you paid nothing for grid power (and how many in a row). Set the day your bill starts in Settings → Energy and money → Grid purchase rates. New `/api/v1/history/goal` endpoint.
+- New Settings card, Energy and money → Battery and solar panels: your battery's usable size, reserve and fastest charge, your panel groups (size, tilt and direction) and the inverter limit, kept in step with the app. With the battery's size set, the dashboard's Battery box shows how long the battery will last at the current rate, or how long until it's full. The panel details are for the solar forecast that's coming next.
+- In landscape (a computer, a tablet or a phone on its side), the web dashboard now matches the app: the house fills the screen, scrolling down snaps to the graphs with the power chart filling the screen, then carries on through the rest of the page, and the links move into a ☰ menu at the top left.
+
 ## 0.5.3 (2026-12-13)
 
 - Home Assistant now gets every SolarWatch sensor announced as soon as the server connects to MQTT, instead of some readings arriving a round before their sensor existed.
-
 - Help explains the app's new landscape layout: the house full screen on the Now tab, with the tabs in a ☰ menu.
 
 ## 0.5.2 (2026-12-13)
