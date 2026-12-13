@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.1 (2026-12-13)
+
+- The setup guide now explains trying the server on your home network first, with a plain http:// address and no Cloudflare. Pairs with the app fix that lets http:// addresses like http://192.168.1.10:8787 connect.
+
 ## 0.6.0 (2026-12-13)
 
 - The server can now read power sensors you already have in Home Assistant, such as a hot water system, pool pump or smart plug, from your MQTT broker. Add them under Home Assistant (MQTT) → Read from Home Assistant in the app or the web Settings page. They show under Right now on the dashboard and on the app's Now tab, and the server keeps one reading a minute (new `/api/v1/history/extras` endpoint).

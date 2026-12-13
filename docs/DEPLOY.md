@@ -194,6 +194,16 @@ In Portainer: **Stacks > Add stack**.
 Check it from a computer at home: `http://<your Docker host's address>:8787/health`
 should show `{"ok":true,...}`.
 
+**Trying it at home first?** You can stop here: steps 6 and 7 (Cloudflare) are
+only for reaching the server from outside your home. In the app, open
+Settings > SolarWatch server and enter `http://<your Docker host's address>:8787`
+(for example `http://192.168.1.10:8787`) with your API key, then tap
+**Test connection**. Plain `http://` is fine on your home network; the app
+shows a warning if an `http://` address points somewhere on the internet.
+App versions up to 0.6.0 refuse plain `http://` with "CLEARTEXT communication
+… not permitted": update the app, or use the web interface in a browser at the
+same address until then.
+
 **Without Portainer:** put the edited `docker-compose.yml` and a `.env` file
 (copied from [`.env.example`](../.env.example), with your keys) in one folder,
 and run `docker compose up -d`.
