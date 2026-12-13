@@ -67,7 +67,7 @@ path.
 
 | Method and path | What it does |
 | --- | --- |
-| `POST /api/v1/connection-qr` | Body `{"url", "cfClientId", "cfClientSecret", "password"}`. Answers an SVG (`image/svg+xml`, `Cache-Control: no-store`) of a QR code holding `solarwatch://connect?v=1&url=…&key=…&cfid=…&cfsecret=…`: the given address, this server's API key and the Cloudflare Access token, if given. The Android app's **Scan QR code** reads it to set up a device that can't paste. With the API key, `password` isn't needed. From a web sign-in, `password` must be the web password (`403` "Wrong web password" otherwise; 10 wrong in 10 minutes blocks the address for a while), except through Home Assistant's ingress. `url` must start with `http://` or `https://`; give both Access fields or neither (`400` otherwise). Nothing is stored or logged. |
+| `POST /api/v1/connection-qr` | Body `{"url", "cfClientId", "cfClientSecret", "password", "dark"}`; `dark: true` draws light squares on black, which glare less into a front camera. Answers an SVG (`image/svg+xml`, `Cache-Control: no-store`) of a QR code holding `solarwatch://connect?v=1&url=…&key=…&cfid=…&cfsecret=…`: the given address, this server's API key and the Cloudflare Access token, if given. The Android app's **Scan QR code** reads it to set up a device that can't paste. With the API key, `password` isn't needed. From a web sign-in, `password` must be the web password (`403` "Wrong web password" otherwise; 10 wrong in 10 minutes blocks the address for a while), except through Home Assistant's ingress. `url` must start with `http://` or `https://`; give both Access fields or neither (`400` otherwise). Nothing is stored or logged. |
 
 ## Home Assistant (MQTT)
 

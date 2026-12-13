@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.5.2 (2026-12-13)
+
+- The connection QR code in the web interface is bigger and simpler for a wall console's front camera to read, and has a Dark code option (light squares on black) for when the camera picture looks washed out.
+
+- Fixed the Home Assistant add-on failing to start after an update with `/data/options.json (Permission denied)`. The server now takes ownership of any file in its data folder that was written as root, including the add-on options Home Assistant rewrites on every update or save.
+
 ## 0.5.1 (2026-12-13)
 
 - The Home Assistant install steps (docs, add-on documentation and Help) now match current Home Assistant, where add-ons are called apps: Settings > Apps > Install app > ⋮ > Repositories.
