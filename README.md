@@ -7,8 +7,10 @@ You don't need it to use the app. It helps if you want:
 - history with no gaps when your phone is off or away,
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
-- a password-protected dashboard in your web browser, with the same House view, graphs and Help as the app,
+- SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view, graphs, Help and **Settings** as the app, which you can add to your home screen and open like an app,
+- the app on several phones, tablets or a wall console at once, all sharing the server's settings (a change on one shows up on the others within seconds),
 - Home Assistant: run it as a Home Assistant add-on with the dashboard in the sidebar, and get solar, home, battery, grid and EV sensors (with kWh totals for the Energy dashboard) over MQTT.
+- an easy move to new hardware: a full, passphrase-encrypted server backup that you save to your phone or a file share and restore on a new Portainer stack or the Home Assistant add-on (and back again).
 
 ## Set it up
 
@@ -31,6 +33,10 @@ https://github.com/bwrk85/SolarWatch-server-releases
 ```
 
 then install **SolarWatch server**. Its Documentation tab walks you through the rest. It runs the same image on 64-bit Intel/AMD and 64-bit ARM (Raspberry Pi 4 or 5), and Home Assistant updates it. For MQTT sensors from a Docker install, see [docs/DEPLOY.md](docs/DEPLOY.md#home-assistant-sensors-mqtt-optional).
+
+## Moving to a new server
+
+In the app, **Settings → SolarWatch server → Back up and restore → Back up server** saves everything the server has (history, settings and stored passwords) in one encrypted file, on your phone or on a Windows or NAS file share. Set up the new server (another Portainer stack or the Home Assistant add-on), connect the app to it, and tap **Restore server**. See [docs/DEPLOY.md](docs/DEPLOY.md#moving-to-a-new-server).
 
 ## Updates
 

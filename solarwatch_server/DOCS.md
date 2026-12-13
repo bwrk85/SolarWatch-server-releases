@@ -112,13 +112,29 @@ SolarWatch's MQTT sensors in place of that integration.
 
 Home Assistant's backups include the add-on's data (the database and
 settings). The add-on is stopped for a moment while it's backed up, so the
-database is copied whole. Keep your secret key too: a restored backup needs
-the same one.
+database is copied whole. Home Assistant can keep its backups on a network
+share, Google Drive or Home Assistant Cloud, and restoring one on a new Home
+Assistant brings the add-on back as it was. Keep your secret key too: a
+restored Home Assistant backup needs the same one.
 
-## Moving from the Docker stack
+## Moving to or from another server
 
-In the app, tap **Stop using the server** (Settings > SolarWatch server > Use
-a SolarWatch server) while the old server still runs: its settings and
-history are copied back to the phone. Then connect to the add-on as above;
-**Use SolarWatch server** sends them on to it. Stop the old stack afterwards
-so the two don't both poll the same devices.
+The app's full server backup moves everything (history, settings, stored
+passwords, MQTT settings and energy totals) between any two SolarWatch
+servers: a Portainer stack to this add-on, this add-on to a new Home
+Assistant, or back to Portainer. The new server can have a different secret
+key.
+
+1. In the app, connected to the old server: **Settings > SolarWatch server >
+   Back up and restore > Back up server**. Choose a passphrase and save the
+   file on the phone (Google Drive and other cloud drives show up in the
+   picker too) or on a Windows/NAS file share (**File share** sets it up).
+2. Install and start this add-on, then connect the app to it as above.
+3. **Back up and restore > Restore server**, pick the backup and enter its
+   passphrase. The add-on restarts by itself to finish.
+4. Stop the old server so the two don't both poll the same devices or send the
+   same sensors.
+
+Restoring from the phone through a Cloudflare tunnel is limited to 100 MB on
+Cloudflare's free plan; for a bigger backup, connect the app to Home
+Assistant's home address (port 8787) or use the file share.

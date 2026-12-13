@@ -34,6 +34,9 @@ services:
       # the server's address in a browser to use it. Leave it blank to keep the web
       # interface off. See docs/DEPLOY.md, "Web interface".
       SW_WEB_PASSWORD: ${SW_WEB_PASSWORD:-}
+      # Optional: true keeps the web interface to reading only (no Settings page);
+      # settings can then only be changed in the app.
+      SW_WEB_READ_ONLY: ${SW_WEB_READ_ONLY:-false}
       # Optional: how much the server logs (ERROR, WARN, INFO, DEBUG or TRACE) until
       # a level is chosen in the app. Logs go to logs/ in the data folder.
       SW_LOG_LEVEL: ${SW_LOG_LEVEL:-INFO}

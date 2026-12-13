@@ -266,9 +266,34 @@ has the right API key, for example from inside your network on port 8787.
 The server can show a dashboard in your browser: the app's animated House
 view with live figures, graphs by day, 3 days, week or month, EV charging,
 a CSV download of your history, how each source is doing, and all of the
-app's Help topics. It only reads. Settings, logs, backups, the full data
-export and import, and updates still need the app's API key, so the API stays
-as locked down as before.
+app's Help topics. Its **Settings** page has the same settings as the app's
+Settings tab (every system, the SolarEdge and Tesla sign-ins, tariffs,
+location, Home Assistant (MQTT), log levels, and loading an app backup), so
+you can set the server up and run it without the Android app, for example
+from an iPhone. Every app connected to the server picks up a change within
+seconds. Passwords, keys and tokens are never sent to the browser, only
+whether they're set.
+
+Logs, settings backups, the full data export and import, and server updates
+still need the app's API key. Anyone with the web password can change the
+settings, so treat it like the API key. To keep the browser to reading only,
+set `SW_WEB_READ_ONLY` to `true` in the stack (and the
+`SW_WEB_READ_ONLY: ${SW_WEB_READ_ONLY:-false}` line in the compose file, which
+an in-app server update adds for you): the Settings page then disappears.
+
+### Add it to your home screen
+
+The web interface installs like an app and opens full screen with its own
+icon. Nothing is stored on the phone besides the sign-in.
+
+- **iPhone or iPad:** open the address in **Safari**, tap **Share**, then
+  **Add to Home Screen**. The home screen app has its own sign-in, separate
+  from Safari's, so sign in once more there.
+- **Android:** open it in **Chrome** and tap **Install** when the page offers
+  it, or **⋮ > Add to Home screen**.
+
+Behind Cloudflare Access, sign in to Cloudflare in the browser first; the app
+icon then opens straight to SolarWatch until the Access session ends.
 
 The House view's sky follows sunrise and sunset at the location saved in the
 app's settings (Settings > App > Sunrise and sunset), with the moon in its
@@ -341,6 +366,10 @@ anyway.
 | "Wrong password" | Check `SW_WEB_PASSWORD` in Portainer. It's case-sensitive and spaces count. |
 | "Too many wrong passwords" | Ten wrong tries in ten minutes from your address. Wait ten minutes. |
 | "You were signed out" | The sign-in ran out, you signed out elsewhere, or the password changed. Sign in again. |
+| No Settings link | `SW_WEB_READ_ONLY` is `true`. Set it to `false` (or remove it) and update the stack. |
+| Settings: "This needs the API key" | That action (logs, backups, server updates) is only in the app. |
+| Settings: Use this device's location does nothing | Browsers only share a location over https. Use the Cloudflare address, or type the latitude and longitude. |
+| No Install or Add to Home Screen | On an iPhone it must be Safari. On Android, use Chrome's **⋮ > Add to Home screen**. |
 
 ## 8. Give the server your settings
 
@@ -349,6 +378,17 @@ server**, enter the address (`https://solarwatch.<your domain>`), the API key
 and the Access client ID and secret, tap **Test connection**, then **Use
 SolarWatch server**. That sends your settings and history to the server and
 hands polling over to it. Switching it off copies everything back.
+
+Without the Android app (on an iPhone, say), turn on the
+[web interface](#web-interface-optional), sign in and fill in **Settings**
+there, then press **Save**.
+
+More devices can use the same server: on each Android phone, tablet or wall
+console, enter the same address and API key and tap **Use SolarWatch server**.
+Because the server already has settings, the app asks first; pick **Use the
+server's settings** so nothing is overwritten. Keep server mode on for every
+device: two devices polling the same accounts by themselves keep signing each
+other out.
 
 Or, without the app, use the app's settings backup:
 
@@ -601,7 +641,8 @@ container's own log in Portainer.
 
 ## Backups
 
-Everything lives in `solarwatch.db` in the data folder (plus its `-wal`
+To move to another machine (or keep a copy away from this one), use a
+[full server backup](#moving-to-a-new-server). Everything lives in `solarwatch.db` in the data folder (plus its `-wal`
 and `-shm` files while running). Include the folder in your computer's backups.
 For a copy you can move anywhere, `GET /api/v1/export` downloads all history
 and settings (passwords masked unless you add `?secrets=true`), and
@@ -618,6 +659,74 @@ restored on a phone straight from the file.
 
 Keep `SW_SECRET_KEY` with your backups (in your password manager, not in the
 same folder): the stored passwords in the database can't be read without it.
+(A full server backup, below, doesn't need it.)
+
+## Moving to a new server
+
+A **full server backup** moves everything to another machine in one file:
+the whole database (every reading, roll-up and source history point), the
+settings with their passwords, keys and sign-ins, what the server has learned
+(battery size, SolarEdge ratio), the Home Assistant MQTT settings and energy
+totals, the file share details and the app's settings backups. It works in any
+direction:
+
+| From | To |
+| --- | --- |
+| Portainer (or plain Docker) | a new Portainer stack, or the Home Assistant add-on |
+| Home Assistant add-on | a new Home Assistant, or a Portainer stack |
+
+The file is encrypted with a passphrase you choose (AES-256-GCM, key from
+PBKDF2-HMAC-SHA256), so it's safe to keep on a phone, a NAS or a cloud drive.
+The new server doesn't need the old `SW_SECRET_KEY` (or the add-on's
+`secret_key`): the stored passwords are encrypted again with the new server's
+key as they're restored. The database snapshot is taken with SQLite's own
+backup (`VACUUM INTO`), so the server keeps running while it's made.
+
+**Steps**
+
+1. In the app, while it's connected to the old server: **Settings >
+   SolarWatch server > Back up and restore > Back up server**. Choose a
+   passphrase (at least 8 characters; write it down) and where it goes:
+   - **A file on this phone.** Android's file picker also offers Google Drive,
+     OneDrive or Dropbox if their apps are installed, which makes a free
+     off-box copy (Google Drive has 15 GB free). The file is encrypted, so a
+     cloud drive is fine.
+   - **The file share.** A Windows or NAS share (SMB 2 or 3) that both the old
+     and the new server can reach. Set it up first with **File share**: the
+     share's address like `\\192.168.1.5\backups\solarwatch`, and a user
+     that can write there (leave the user blank for a guest share). The server
+     writes the file itself, so nothing large passes through the phone.
+2. Set up the new server: a new stack ([steps 1 to 5](#1-make-the-two-keys)) or
+   the [Home Assistant add-on](#home-assistant-add-on). It can have new keys.
+3. In the app, enter the new server's address and API key under **Use a
+   SolarWatch server** and tap **Test connection**.
+4. **Back up and restore > Restore server**, pick the file on the phone (or,
+   after entering the same **File share** details, the backup on the share),
+   and enter its passphrase. The server checks the file, swaps in the restored
+   database and restarts by itself within a few seconds. The database it
+   replaced is kept in `before-restore` in the data folder until the next
+   restore.
+5. Stop the old server (or its add-on) so the two don't both poll the same
+   devices or publish the same Home Assistant sensors. If the app was
+   connected through a different address, point it at the new one.
+
+**What isn't carried over:** the Portainer connection used for updates (it
+belongs to the old machine; set it again under **Settings > App updates** if
+the new server runs in Portainer), the stack's environment variables (API
+key, web password, time zone, `SW_*` settings) and the add-on's
+Configuration tab, which you set on the new server, and logs.
+
+**Big databases and Cloudflare:** a restore from the phone uploads the whole
+file. Cloudflare's free plan accepts at most 100 MB in one request, so for a
+bigger backup restore over your home network (connect the app to the server's
+home address) or from the file share.
+
+**Home Assistant's own backups** also work for add-on to add-on moves:
+Home Assistant backs up the add-on with its data (stopping it for a moment so
+the database is copied whole), and can keep backups on a network share,
+Google Drive or Home Assistant Cloud. Restore the backup on the new Home
+Assistant, add-on included. The full server backup above is the way to move
+between Home Assistant and Portainer.
 
 ## Troubleshooting
 

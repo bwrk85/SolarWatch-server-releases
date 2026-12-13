@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-13)
+
+- The web interface now has a Settings page with the same settings as the app, so you can set up and run SolarWatch from any browser, including an iPhone, without the Android app. Passwords and keys are never shown in the browser. Set `SW_WEB_READ_ONLY=true` to keep the web interface to reading only.
+- The web interface can be added to the home screen of an iPhone, iPad or Android phone (Safari: Share > Add to Home Screen; Chrome: Install) and opens like an app.
+- Settings changed on the web or on one device now reach every connected app within seconds, so several phones, tablets or a wall console can share one server.
+- The Tesla account (Fleet API) sign-in can now be done through the server, from the web Settings page.
+- New: full server backups for moving to a new machine. In the app, Settings > SolarWatch server > Back up and restore > Back up server saves the whole database, settings and stored passwords in one passphrase-encrypted file, on your phone or a Windows/NAS file share. Restore server loads it on a new Portainer stack or the Home Assistant add-on (and back again), even if the new server has a different secret key; the server restarts by itself to finish.
+
 ## 0.4.10 (2026-12-13)
 
 - The server can run as a Home Assistant add-on: add `https://github.com/bwrk85/SolarWatch-server-releases` under Settings > Add-ons > Add-on Store > Repositories in Home Assistant and install SolarWatch server. The dashboard opens from Home Assistant's sidebar, Home Assistant keeps it up to date and backs it up, and it uses Home Assistant's MQTT broker by itself.

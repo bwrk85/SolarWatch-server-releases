@@ -2,7 +2,7 @@
 # image as the Docker stack. The Build image workflow sets version to each
 # release when it publishes this folder to SolarWatch-server-releases.
 name: SolarWatch server
-version: "0.4.10"
+version: "0.5.0"
 slug: solarwatch_server
 description: Polls your solar, battery and EV charger around the clock for the SolarWatch app, with sensors for Home Assistant's Energy dashboard
 url: https://github.com/bwrk85/SolarWatch-server-releases
@@ -34,6 +34,9 @@ backup: cold
 backup_exclude:
   - "logs/*"
   - "backups/*"
+  - "restore-pending/*"
+  - "before-restore/*"
+  - ".migration-tmp/*"
 options:
   api_key: ""
   secret_key: ""

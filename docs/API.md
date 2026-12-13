@@ -18,35 +18,44 @@ importing, battery positive = discharging. Errors come back as
 | --- | --- |
 | `GET /health` | No key needed. `{"ok":true}` when the server is up. |
 | `GET /api/v1/info` | Version, time zone, earliest and latest reading, row counts, last roll-up time, `cloudflareAccessCheck`, and `homeAssistantAddon` (true when running as a Home Assistant add-on, which Home Assistant updates rather than Portainer). |
-| `GET /api/v1/live` | The latest balance (`snapshot`, which also has `layout`: `inverters`, `hasSolar`, `hasBattery`, `hasEvCharger`, and `plug`: whether a car is plugged in, in words), `sky` (`night`, `dayFraction` from 0 at sunrise to 1 at sunset, `moonPhase` from 0 new through 0.25 first quarter, 0.5 full and 0.75 last quarter, `moonName` such as `Waxing gibbous`, `south` (south of the equator, where a waxing moon is lit on the left), `located`, and `weather`: the forecast from Open-Meteo, or null without a location or forecast, with `label`, `condition` (`CLEAR`, `PARTLY_CLOUDY`, `CLOUDY`, `OVERCAST`, `FOG`, `DRIZZLE`, `RAIN`, `SNOW` or `THUNDERSTORM`), `cloudCoverPct`, `code` (WMO), `at`, and what the House view draws: `clouds` 0 to 7, and `grey`, `rain`, `snow` and `fog` from 0 to 1, and `lightning`; all worked out from the saved location, which isn't sent), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. Updated every 10 s. |
+| `GET /api/v1/live` | The latest balance (`snapshot`, which also has `layout`: `inverters`, `hasSolar`, `hasBattery`, `hasEvCharger`, and `plug`: whether a car is plugged in, in words), `sky` (`night`, `dayFraction` from 0 at sunrise to 1 at sunset, `moonPhase` from 0 new through 0.25 first quarter, 0.5 full and 0.75 last quarter, `moonName` such as `Waxing gibbous`, `south` (south of the equator, where a waxing moon is lit on the left), `located`, and `weather`: the forecast from Open-Meteo, or null without a location or forecast, with `label`, `condition` (`CLEAR`, `PARTLY_CLOUDY`, `CLOUDY`, `OVERCAST`, `FOG`, `DRIZZLE`, `RAIN`, `SNOW` or `THUNDERSTORM`), `cloudCoverPct`, `code` (WMO), `at`, and what the House view draws: `clouds` 0 to 7, and `grey`, `rain`, `snow` and `fog` from 0 to 1, and `lightning`; all worked out from the saved location, which isn't sent), each source's status (`sources`: `enabled`, `lastSuccess`, `lastError`, `detail`), each source's last reading (`readings`, keyed by source such as `GOODWE`, `ZAPPI`, `WALL_CONNECTOR`, `SIGEN_DC_CHARGER`, `SIGEN_AC_CHARGER`, `WATTPILOT`, `OCPP_CHARGER`, `OHME`, `EASEE`, `WALLBOX`, `TESLA_FLEET`, `TESLA_CAR`, `VEHICLE` (car charge estimate) or `AMBER` (prices: `buyCents`, `sellCents`, `descriptor`, `spike` and `renewablesPct` in `detail`); a car's reading has `socPct` and `rangeKm`, `charging`, `pluggedIn`, `chargingW` and `name` in `detail`; an EV charger's reading has `evW`, `plug` and `sessionKWh` in `detail`), and `wire`: the same readings in the app's exact format (core `ServerWire`), which the app's server mode uses. `settingsRevision` (also inside `wire`) is a short fingerprint of the settings that changes whenever any setting does; the app copies the settings again when it changes, so a change made on the web or another device reaches every app within seconds. Updated every 10 s. |
 | `POST /api/v1/refresh` | Restarts every poller and lifts any pause after a refused sign-in. |
 
 ## Web interface
 
-With `SW_WEB_PASSWORD` set, the server also serves a read-only dashboard for
-browsers. Without it, these pages answer 404 with a note saying how to turn
-it on. When the server checks Cloudflare Access, the pages need the Access
-token too.
+With `SW_WEB_PASSWORD` set, the server also serves a web interface for
+browsers: a dashboard, a Settings page and Help. Without it, these pages
+answer 404 with a note saying how to turn it on. When the server checks
+Cloudflare Access, the pages need the Access token too.
 
 | Method and path | What it does |
 | --- | --- |
 | `GET /` | The dashboard; redirects to `/login` when not signed in. |
+| `GET /settings` | The Settings page; redirects to `/login` when not signed in, 404 when `SW_WEB_READ_ONLY` is on. |
 | `GET /help` | The app's Help topics; redirects to `/login` when not signed in. |
 | `GET /login` | The sign-in page. |
 | `POST /login` | Form field `password`. On success sets the `sw_session` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS) and redirects to `/`. Wrong passwords count towards a block of 10 in 10 minutes per address, kept apart from wrong API keys. A post whose `Origin` is another site is refused. |
 | `POST /logout` | Ends the sign-in and redirects to `/login`. |
-| `GET /web/app.js`, `/web/house.js`, `/web/help.js`, `/web/app.css`, `/web/icon.svg` | The dashboard's scripts, styles and icon (no data in them). |
+| `GET /web/app.js`, `/web/house.js`, `/web/help.js`, `/web/settings.js`, `/web/install.js`, `/web/app.css`, `/web/icon.svg` | The pages' scripts, styles and icon (no data in them). |
+| `GET /web/manifest.webmanifest`, `/web/icon-192.png`, `/web/icon-512.png`, `/web/apple-touch-icon.png`, `GET /sw.js` | What a phone needs to add the web interface to its home screen (no sign-in needed, no data in them). The service worker caches nothing. |
 
-A signed-in browser may call only these, with the `sw_session` cookie and
-the header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
+A signed-in browser may call these, with the `sw_session` cookie and the
+header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 `/api/v1/live`, `/api/v1/history/samples`, `/api/v1/history/rollups`,
-`/api/v1/history/days` and `/api/v1/history/csv`. Anything else answers `403` without the API key.
+`/api/v1/history/days` and `/api/v1/history/csv`, and for the Settings page
+(unless `SW_WEB_READ_ONLY` is on): `GET` and `PATCH /api/v1/settings`
+(secrets always come back masked, even with `?reveal=true`),
+`POST /api/v1/settings/check`, `POST /api/v1/settings/import-backup`,
+`GET /api/v1/goodwe/stations`, the SolarEdge and Tesla sign-in calls,
+`GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging` and
+`POST /api/v1/refresh`. Anything else (logs, backups, export, import,
+updates, `PUT /api/v1/settings`) answers `403` without the API key.
 
 As a Home Assistant add-on, the dashboard also opens through Home Assistant's
 ingress (the SolarWatch panel in the sidebar). Home Assistant signs the person
 in, so requests from its ingress proxy (`172.30.32.2`, with an
 `X-Ingress-Path` header) need no web password or cookie, and may make the same
-read-only calls with `X-SolarWatch-Web: 1`. This only applies to the add-on.
+calls with `X-SolarWatch-Web: 1`. This only applies to the add-on.
 Links and redirects in the pages are relative so they work under ingress's
 path.
 
@@ -114,9 +123,13 @@ Passwords, keys and tokens come back as `********` unless you ask with
 | `PATCH /api/v1/settings` | Changes only the fields sent, e.g. `{"zappiEnabled": false}`. |
 | `PUT /api/v1/settings` | Replaces all settings; fields not sent go back to their defaults (masked secrets are kept). |
 | `POST /api/v1/settings/import-backup` | `{"file": "<contents of the app's backup file>", "passphrase": "..."}`. |
+| `POST /api/v1/settings/check` | Body: settings changes not saved yet (`{}` for none). Answers what a settings form needs for the settings with those changes, without saving: `options` (the choices for each list, with labels), `status` (which systems are set up and signed in), `roles` (`primaryCandidates`, `primary`, `secondaries` with their `coupling`) and `redirects` (the SolarEdge and Tesla redirect URLs). |
 | `GET /api/v1/goodwe/stations` | Lists the SEMS+ stations for the saved GoodWe login. |
 | `POST /api/v1/solaredge/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to SolarEdge. |
 | `POST /api/v1/solaredge/sign-in/complete` | `{"redirect": "<the address the browser ended up on>"}` finishes the sign-in. |
+| `POST /api/v1/tesla/register` | Registers the saved Tesla developer app's domain with Tesla (once). Answers `{"message": ...}` with what happened. |
+| `POST /api/v1/tesla/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to Tesla. |
+| `POST /api/v1/tesla/sign-in/complete` | `{"redirect": "<the address the browser ended up on>"}` finishes the sign-in and saves the refresh token. |
 
 Changing connection settings restarts the pollers. Changing a login lifts
 that account's sign-in pause.
@@ -136,6 +149,36 @@ server's data folder), so they can be copied like any other file. The server onl
 
 Names may use letters, numbers, dots, dashes and underscores, start with a
 letter or number, and end in `.json` (at most 100 characters).
+
+## Full server backups (moving to another machine)
+
+A full server backup is one passphrase-encrypted file (`.swbackup`) with a
+snapshot of the whole database and the settings backups folder. Stored
+secrets travel decrypted inside the encrypted file and are encrypted again
+with the restoring server's `SW_SECRET_KEY`. The Portainer connection and
+update record are left out.
+
+File layout: the line `SWMIGRATE1`, a JSON header line (`format`, `version`,
+`kdf`, `iterations`, `salt`, `nonce`, and `info`: `createdAt`, `server`,
+`platform` (`docker` or `homeassistant`), `zone`, `earliestSample`,
+`latestSample`, `samples`), then chunks of at most 1 MB, each a 4-byte length
+(top bit set on the last chunk) and AES-256-GCM ciphertext. Inside is a ZIP
+with `manifest.json`, `solarwatch.db` and `backups/*.json`.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/migration` | `{"platform", "smb": {...}, "suggestedName"}`. |
+| `POST /api/v1/migration/backup` | Body `{"passphrase"}` (at least 8 characters). Streams the backup as `application/octet-stream` with a file name. |
+| `POST /api/v1/migration/restore` | Body: the backup file. Header `X-Backup-Passphrase`: the passphrase, base64-encoded UTF-8. Checks and stages it, answers `{"ok", "message", "info"}`, then restarts the server in-process to swap in the restored database. `400` with `Wrong passphrase` or what's wrong with the file. |
+| `GET /api/v1/migration/smb` | The file share settings: `{"path", "username", "password" (masked), "domain"}`. |
+| `PUT /api/v1/migration/smb` | Saves them. `path` looks like `\\nas\share\folder`; a masked or missing password keeps the saved one; a blank user signs in as guest. |
+| `POST /api/v1/migration/smb/test` | Tests the settings sent (without saving) by writing and removing a small file in the folder. |
+| `GET /api/v1/migration/smb/files` | Backups on the share, newest first: `[{"name", "size", "modified", "info"}]`. |
+| `POST /api/v1/migration/smb/backup` | Body `{"passphrase", "name"?}`. Writes a backup to the share (as a `.part` file, renamed when complete). |
+| `POST /api/v1/migration/smb/restore` | Body `{"name", "passphrase"}`. Restores a backup from the share, as `/migration/restore`. |
+| `DELETE /api/v1/migration/smb/files/{name}` | Deletes a backup on the share. |
+
+Only one backup or restore runs at a time; another gets `409`.
 
 ## Updating the server through Portainer
 

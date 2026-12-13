@@ -8,6 +8,16 @@
       "environment": {
         "SW_WEB_PASSWORD": "${SW_WEB_PASSWORD:-}"
       }
+    },
+    {
+      "since": "0.5.0",
+      "why": "Lets you keep the web interface to reading only by setting SW_WEB_READ_ONLY=true. Left at false, the web interface has a Settings page.",
+      "environment": {
+        "SW_WEB_READ_ONLY": "${SW_WEB_READ_ONLY:-false}"
+      },
+      "stackEnv": {
+        "SW_WEB_READ_ONLY": "false"
+      }
     }
   ]
 }
