@@ -7,10 +7,11 @@ You don't need it to use the app. It helps if you want:
 - history with no gaps when your phone is off or away,
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
-- SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view, graphs, Help and **Settings** as the app, which you can add to your home screen and open like an app,
+- SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view, graphs, Help and **Settings** as the app, which you can add to your home screen and open like an app, and which can show a QR code to connect the Android app on a phone or wall console without typing,
 - the app on several phones, tablets or a wall console at once, all sharing the server's settings (a change on one shows up on the others within seconds),
 - Home Assistant: run it as a Home Assistant add-on with the dashboard in the sidebar, and get solar, home, battery, grid and EV sensors (with kWh totals for the Energy dashboard) over MQTT.
 - an easy move to new hardware: a full, passphrase-encrypted server backup that you save to your phone or a file share and restore on a new Portainer stack or the Home Assistant add-on (and back again).
+- scheduled backups (off until you switch them on): everything or settings only, every day, week or month, kept in the server's data folder, your Google Drive or a file share.
 
 ## Set it up
 
@@ -36,7 +37,11 @@ then install **SolarWatch server**. Its Documentation tab walks you through the 
 
 ## Moving to a new server
 
-In the app, **Settings → SolarWatch server → Back up and restore → Back up server** saves everything the server has (history, settings and stored passwords) in one encrypted file, on your phone or on a Windows or NAS file share. Set up the new server (another Portainer stack or the Home Assistant add-on), connect the app to it, and tap **Restore server**. See [docs/DEPLOY.md](docs/DEPLOY.md#moving-to-a-new-server).
+In the app, **Settings → SolarWatch server → Installer → Back up server** (or the web interface's **Settings → Installer**, both unlocked with the installer password, `SW_INSTALLER_PASSWORD`) saves everything the server has (history, settings and stored passwords) in one encrypted file, on your phone or on a Windows or NAS file share. Set up the new server (another Portainer stack or the Home Assistant add-on), give it an installer password too, connect the app to it, and tap **Restore server**. See [docs/DEPLOY.md](docs/DEPLOY.md#moving-to-a-new-server).
+
+## Scheduled backups
+
+**Installer → Scheduled backups** (app or web interface) has the server back itself up every day, week or month, everything or settings only, keeping the newest few, in its data folder (`/data/server-backups`), your Google Drive or a Windows/NAS file share. Off until you switch it on. See [docs/DEPLOY.md](docs/DEPLOY.md#backups).
 
 ## Updates
 

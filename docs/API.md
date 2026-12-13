@@ -32,7 +32,7 @@ Cloudflare Access, the pages need the Access token too.
 | --- | --- |
 | `GET /` | The dashboard; redirects to `/login` when not signed in. |
 | `GET /settings` | The Settings page; redirects to `/login` when not signed in, 404 when `SW_WEB_READ_ONLY` is on. |
-| `GET /help` | The app's Help topics; redirects to `/login` when not signed in. |
+| `GET /help` | The app's Help topics, in the app's folding sections with search; redirects to `/login` when not signed in. |
 | `GET /login` | The sign-in page. |
 | `POST /login` | Form field `password`. On success sets the `sw_session` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS) and redirects to `/`. Wrong passwords count towards a block of 10 in 10 minutes per address, kept apart from wrong API keys. A post whose `Origin` is another site is refused. |
 | `POST /logout` | Ends the sign-in and redirects to `/login`. |
@@ -48,8 +48,12 @@ header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 `POST /api/v1/settings/check`, `POST /api/v1/settings/import-backup`,
 `GET /api/v1/goodwe/stations`, the SolarEdge and Tesla sign-in calls,
 `GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging` and
-`POST /api/v1/refresh`. Anything else (logs, backups, export, import,
-updates, `PUT /api/v1/settings`) answers `403` without the API key.
+`POST /api/v1/refresh`, plus `POST /api/v1/connection-qr` (which also needs the
+web password again, see "Connection QR code") and the Installer section's calls
+(`/api/v1/installer` and everything under `/api/v1/migration`), which also need
+an installer unlock (see "Installer section"). Anything else (logs, settings
+backups, export, import, updates, `PUT /api/v1/settings`) answers `403`
+without the API key.
 
 As a Home Assistant add-on, the dashboard also opens through Home Assistant's
 ingress (the SolarWatch panel in the sidebar). Home Assistant signs the person
@@ -58,6 +62,12 @@ in, so requests from its ingress proxy (`172.30.32.2`, with an
 calls with `X-SolarWatch-Web: 1`. This only applies to the add-on.
 Links and redirects in the pages are relative so they work under ingress's
 path.
+
+## Connection QR code
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /api/v1/connection-qr` | Body `{"url", "cfClientId", "cfClientSecret", "password"}`. Answers an SVG (`image/svg+xml`, `Cache-Control: no-store`) of a QR code holding `solarwatch://connect?v=1&url=…&key=…&cfid=…&cfsecret=…`: the given address, this server's API key and the Cloudflare Access token, if given. The Android app's **Scan QR code** reads it to set up a device that can't paste. With the API key, `password` isn't needed. From a web sign-in, `password` must be the web password (`403` "Wrong web password" otherwise; 10 wrong in 10 minutes blocks the address for a while), except through Home Assistant's ingress. `url` must start with `http://` or `https://`; give both Access fields or neither (`400` otherwise). Nothing is stored or logged. |
 
 ## Home Assistant (MQTT)
 
@@ -111,6 +121,27 @@ Power sensors go unavailable if nothing new arrives for 3 publish intervals
 | `GET /api/v1/history/csv?resolution&from=YYYY-MM-DD&to=YYYY-MM-DD` | History as a CSV file (`Content-Disposition: attachment`), days inclusive in the server's time zone. `resolution`: `minute` (stored readings in watts, up to 62 days), `5m` or `hour` (energy in kWh per slot, up to 62 and 400 days), `day` (daily totals with money) or `month` (those added up per month; a month at either end counts only the days in the range, given in `days`). Defaults: hourly, the last 7 days. Times are local, like `2026-12-12 08:05`, with the UTC offset in its own column. |
 | `POST /api/v1/history/rebuild?from&to` | Rebuilds roll-ups for those days now (dates; defaults to all history). Needed after changing tariffs if you want past days repriced. |
 
+## Installer section
+
+The calls that can replace or wipe a whole system need the installer password
+(`SW_INSTALLER_PASSWORD`) as well as the API key or a web sign-in. Unlock
+once, then send the token in the header `X-SolarWatch-Installer`. A token
+lasts 30 minutes and survives restarts; changing the installer password or
+`SW_SECRET_KEY` ends it. Without the header, or with an expired token, these
+answer `403` with a message; without `SW_INSTALLER_PASSWORD` set, they answer
+`403` saying how to set it.
+
+Needing an unlock: everything under `/api/v1/migration`, `PUT /api/v1/settings`,
+`POST /api/v1/settings/import-backup`, `DELETE /api/v1/backups/{name}`,
+`GET /api/v1/export?secrets=true`, `POST /api/v1/import?settings=true` and
+`POST /api/v1/installer/reset`.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/installer` | `{"available", "unlocked", "message"?}`: whether `SW_INSTALLER_PASSWORD` is set, and whether the call's `X-SolarWatch-Installer` token is current. |
+| `POST /api/v1/installer/unlock` | `{"password"}`. Answers `{"token", "expiresInSeconds"}`. A wrong password answers `403`; 10 wrong tries in 10 minutes from one address get `429`, kept apart from wrong API keys and web passwords. |
+| `POST /api/v1/installer/reset` | `{"confirm": "RESET", "history"?: true}`. Puts every setting back to its default and forgets what was learned from the sources (sign-in pauses, SEMS session, battery size, SolarEdge ratio); with `history`, also erases every reading and roll-up. MQTT, Portainer, file share, scheduled backups, logging and the settings backup files are kept. Answers `{"ok", "message"}`, then restarts the server in-process. |
+
 ## Settings
 
 The settings use the same field names as the app's settings backup.
@@ -121,8 +152,8 @@ Passwords, keys and tokens come back as `********` unless you ask with
 | --- | --- |
 | `GET /api/v1/settings[?reveal=true]` | All settings. |
 | `PATCH /api/v1/settings` | Changes only the fields sent, e.g. `{"zappiEnabled": false}`. |
-| `PUT /api/v1/settings` | Replaces all settings; fields not sent go back to their defaults (masked secrets are kept). |
-| `POST /api/v1/settings/import-backup` | `{"file": "<contents of the app's backup file>", "passphrase": "..."}`. |
+| `PUT /api/v1/settings` | Replaces all settings; fields not sent go back to their defaults (masked secrets are kept). Needs an installer unlock. |
+| `POST /api/v1/settings/import-backup` | `{"file": "<contents of the app's backup file>", "passphrase": "..."}`. Needs an installer unlock. |
 | `POST /api/v1/settings/check` | Body: settings changes not saved yet (`{}` for none). Answers what a settings form needs for the settings with those changes, without saving: `options` (the choices for each list, with labels), `status` (which systems are set up and signed in), `roles` (`primaryCandidates`, `primary`, `secondaries` with their `coupling`) and `redirects` (the SolarEdge and Tesla redirect URLs). |
 | `GET /api/v1/goodwe/stations` | Lists the SEMS+ stations for the saved GoodWe login. |
 | `POST /api/v1/solaredge/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to SolarEdge. |
@@ -145,7 +176,7 @@ server's data folder), so they can be copied like any other file. The server onl
 | `GET /api/v1/backups` | Lists them, newest first: `[{"name", "size", "modified"}]` (`modified` in epoch milliseconds). |
 | `PUT /api/v1/backups/{name}` | Saves the request body (the backup file's contents) as `{name}`, adding `.json` if it's missing. Replaces a file of the same name. At most 2 MB; it must be a SolarWatch backup file. |
 | `GET /api/v1/backups/{name}` | Returns the file's contents. |
-| `DELETE /api/v1/backups/{name}` | Deletes it. |
+| `DELETE /api/v1/backups/{name}` | Deletes it. Needs an installer unlock. |
 
 Names may use letters, numbers, dots, dashes and underscores, start with a
 letter or number, and end in `.json` (at most 100 characters).
@@ -153,7 +184,8 @@ letter or number, and end in `.json` (at most 100 characters).
 ## Full server backups (moving to another machine)
 
 A full server backup is one passphrase-encrypted file (`.swbackup`) with a
-snapshot of the whole database and the settings backups folder. Stored
+snapshot of the whole database and the settings backups folder. Every call
+here needs an installer unlock (see "Installer section"). Stored
 secrets travel decrypted inside the encrypted file and are encrypted again
 with the restoring server's `SW_SECRET_KEY`. The Portainer connection and
 update record are left out.
@@ -161,9 +193,12 @@ update record are left out.
 File layout: the line `SWMIGRATE1`, a JSON header line (`format`, `version`,
 `kdf`, `iterations`, `salt`, `nonce`, and `info`: `createdAt`, `server`,
 `platform` (`docker` or `homeassistant`), `zone`, `earliestSample`,
-`latestSample`, `samples`), then chunks of at most 1 MB, each a 4-byte length
+`latestSample`, `samples`, `scope`: `full` or `settings`), then chunks of at most 1 MB, each a 4-byte length
 (top bit set on the last chunk) and AES-256-GCM ciphertext. Inside is a ZIP
-with `manifest.json`, `solarwatch.db` and `backups/*.json`.
+with `manifest.json` (with `scope`), `solarwatch.db` and `backups/*.json`. In a
+settings-only backup the history tables in `solarwatch.db` are empty, and a
+restore swaps in only its stored settings, keeping the restoring server's
+history and its own Portainer connection.
 
 | Method and path | What it does |
 | --- | --- |
@@ -179,6 +214,32 @@ with `manifest.json`, `solarwatch.db` and `backups/*.json`.
 | `DELETE /api/v1/migration/smb/files/{name}` | Deletes a backup on the share. |
 
 Only one backup or restore runs at a time; another gets `409`.
+
+### Scheduled backups
+
+Also in the Installer section. Off by default. A scheduled backup is an
+ordinary `.swbackup`, named like
+`solarwatch-server-docker-auto-full-2026-12-13-0300.swbackup` (`auto-`, then
+`full` or `settings`). After each one, the oldest scheduled backups beyond
+`keep` are deleted at that destination; files without `-auto-` in the name
+are never touched. A time missed while the server was off runs once when it
+starts again. The schedule's passphrase and the Google sign-in are stored
+encrypted with `SW_SECRET_KEY`.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/migration/schedule` | `{"settings": {"enabled", "scope", "frequency", "time", "weekday", "dayOfMonth", "keep", "destination", "passphrase" (masked)}, "nextRun"?, "running", "lastRunAt"?, "lastOk"?, "lastMessage"?, "lastName"?, "lastSize"?, "zone", "folder", "googleDrive": {...}, "fileShare"}`. `scope` is `full` or `settings`; `frequency` is `daily`, `weekly` (on `weekday`, 1 = Monday to 7 = Sunday) or `monthly` (on `dayOfMonth`, 1 to 28); `time` is `HH:mm` in the server's time zone; `destination` is `data` (`<data>/server-backups`), `gdrive` or `smb`. Times are epoch milliseconds. |
+| `PUT /api/v1/migration/schedule` | Saves the `settings` object above and answers like `GET`. A masked or missing passphrase keeps the saved one; switching on needs one of at least 8 characters, and a connected Google Drive or set-up file share for those destinations. |
+| `POST /api/v1/migration/schedule/run` | Makes a backup now with the saved settings and waits for it: `{"ok", "message"}`. |
+| `GET /api/v1/migration/schedule/files?destination=` | Backups at the schedule's destination (or the one named), newest first: `[{"name", "size", "modified", "info"?}]`. |
+| `GET /api/v1/migration/schedule/files/{name}` | Downloads a backup from `<data>/server-backups`. |
+| `DELETE /api/v1/migration/schedule/files/{name}?destination=` | Deletes one. |
+| `POST /api/v1/migration/schedule/restore` | `{"name", "destination"?, "passphrase"?}`. Restores it as `/migration/restore`; a blank passphrase uses the schedule's. |
+| `GET /api/v1/migration/gdrive` | `{"clientId", "clientSecret" (masked), "folderName", "connected", "account", "userCode"?, "verificationUrl"?, "codeExpiresAt"?, "error"?}`. |
+| `PUT /api/v1/migration/gdrive` | `{"clientId", "clientSecret", "folderName"}`: a Google Cloud OAuth client of type "TVs and Limited Input devices". A masked or missing secret keeps the saved one; a different client forgets the sign-in. |
+| `POST /api/v1/migration/gdrive/connect` | Starts Google's device sign-in (scope `drive.file`) and answers with `userCode` and `verificationUrl`. The server waits for it in the background; poll `GET` until `connected`. |
+| `POST /api/v1/migration/gdrive/test` | Finds or makes the folder in My Drive: `{"ok", "message"}`. |
+| `POST /api/v1/migration/gdrive/disconnect` | Revokes and forgets the sign-in. |
 
 ## Updating the server through Portainer
 

@@ -266,13 +266,21 @@ has the right API key, for example from inside your network on port 8787.
 The server can show a dashboard in your browser: the app's animated House
 view with live figures, graphs by day, 3 days, week or month, EV charging,
 a CSV download of your history, how each source is doing, and all of the
-app's Help topics. Its **Settings** page has the same settings as the app's
+app's Help topics (in folding sections, with search by brand, model or keyword). Its **Settings** page has the same settings as the app's
 Settings tab (every system, the SolarEdge and Tesla sign-ins, tariffs,
-location, Home Assistant (MQTT), log levels, and loading an app backup), so
+location, Home Assistant (MQTT), log levels, and the Installer section), so
 you can set the server up and run it without the Android app, for example
 from an iPhone. Every app connected to the server picks up a change within
 seconds. Passwords, keys and tokens are never sent to the browser, only
 whether they're set.
+
+To connect the Android app on a phone, tablet or wall console without typing
+the API key, open **Settings > Server > Share connection with an app**, enter
+the web password (and the app's Cloudflare Access client ID and secret if you
+use Access), press **Show QR code**, and tap **Scan QR code** in the app. The
+code holds the API key, so only show it to your own devices; it hides itself
+after two minutes. A phone that's already connected can show the same code
+(Settings > SolarWatch server > Share connection).
 
 Logs, settings backups, the full data export and import, and server updates
 still need the app's API key. Anyone with the web password can change the
@@ -367,9 +375,49 @@ anyway.
 | "Too many wrong passwords" | Ten wrong tries in ten minutes from your address. Wait ten minutes. |
 | "You were signed out" | The sign-in ran out, you signed out elsewhere, or the password changed. Sign in again. |
 | No Settings link | `SW_WEB_READ_ONLY` is `true`. Set it to `false` (or remove it) and update the stack. |
-| Settings: "This needs the API key" | That action (logs, backups, server updates) is only in the app. |
+| Settings: "This needs the API key" | That action (logs, settings backups, server updates) is only in the app. |
+| Installer: "The Installer section is off on this server" | Set `SW_INSTALLER_PASSWORD` (see [Installer section](#installer-section-optional)) and update the stack. |
+| Installer: "That isn't the installer password" | Check `SW_INSTALLER_PASSWORD` in Portainer; it's case-sensitive. Ten wrong tries in ten minutes block your address for ten minutes. |
+| The container won't start: `SW_INSTALLER_PASSWORD is too short` or `must be different` | Use at least 12 characters, different from `SW_API_KEY` and `SW_WEB_PASSWORD`. |
 | Settings: Use this device's location does nothing | Browsers only share a location over https. Use the Cloudflare address, or type the latitude and longitude. |
 | No Install or Add to Home Screen | On an iPhone it must be Safari. On Android, use Chrome's **⋮ > Add to Home screen**. |
+
+## Installer section (optional)
+
+Full server backups and restores, the file share they use, loading an app
+backup, deleting a settings backup and resetting the server can replace or
+wipe everything for every device. They sit in an **Installer** section, in the
+app (**Settings > SolarWatch server > Installer**) and in the web interface
+(**Settings > Installer**), behind a separate installer password. Anyone with
+the app's API key or the web password can still use and set up SolarWatch, but
+can't do these without it.
+
+**Set it:** add `SW_INSTALLER_PASSWORD` under the stack's **Environment
+variables** in Portainer (at least 12 characters, different from
+`SW_API_KEY` and `SW_WEB_PASSWORD`), make sure the compose file has the
+`SW_INSTALLER_PASSWORD: ${SW_INSTALLER_PASSWORD:-}` line (an in-app server
+update adds it for you), and **Update the stack**. On the Home Assistant
+add-on, fill in **Installer password** on its Configuration tab and restart
+it. Without it, the Installer section says it's off and how to turn it on.
+
+**Use it:** open Installer, enter the password and tap **Unlock**. An unlock
+lasts 30 minutes on that device or browser (the app forgets it when it closes;
+a browser tab forgets it when the tab closes). **Lock** ends it sooner.
+
+**Reset server** puts every setting back to how a new server starts and
+forgets what was learned from the sources, then restarts the server. Tick
+**Also erase all history** to clear the readings too. MQTT, Portainer, file
+share, scheduled backup and logging settings are kept. You type RESET to
+confirm; make a server backup first.
+
+**Forgotten it?** It isn't stored anywhere else. Look it up or set a new one
+in Portainer (**Stacks > solarwatch > Environment variables >
+SW_INSTALLER_PASSWORD**, then **Update the stack**) or on the add-on's
+Configuration tab. Whoever can change the stack can always reset it.
+
+When a device is using a server, restoring an app settings backup on it also
+asks for Installer to be unlocked, as it replaces the server's settings for
+every device.
 
 ## 8. Give the server your settings
 
@@ -385,8 +433,8 @@ there, then press **Save**.
 
 More devices can use the same server: on each Android phone, tablet or wall
 console, enter the same address and API key and tap **Use SolarWatch server**.
-Because the server already has settings, the app asks first; pick **Use the
-server's settings** so nothing is overwritten. Keep server mode on for every
+Because the server already has settings, the device takes them (and the
+history) and sends nothing, so adding a device can't overwrite the server. Keep server mode on for every
 device: two devices polling the same accounts by themselves keep signing each
 other out.
 
@@ -394,12 +442,22 @@ Or, without the app, use the app's settings backup:
 
 1. In the app: **Settings > SolarWatch server > Back up and restore > Back up
    settings**, choose a passphrase and save the file on the phone.
-2. Send that file to the server:
+2. Send that file to the server. Loading a backup replaces every setting, so
+   it needs an installer unlock (see [Installer section](#installer-section-optional)):
+   unlock first, then add the token to the request:
+
+```sh
+TOKEN=$(curl -s -X POST https://solarwatch.<your domain>/api/v1/installer/unlock \
+  -H "X-Api-Key: $SW_API_KEY" \
+  -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" \
+  -H "Content-Type: application/json" -d '{"password": "your installer password"}' | jq -r .token)
+```
 
 ```sh
 curl -X POST https://solarwatch.<your domain>/api/v1/settings/import-backup \
   -H "X-Api-Key: $SW_API_KEY" \
   -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" \
+  -H "X-SolarWatch-Installer: $TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"file\": $(jq -Rs . < SolarWatch-backup.json), \"passphrase\": \"your passphrase\"}"
 ```
@@ -454,7 +512,7 @@ or 5). The add-on's Documentation tab has the full guide; in short:
 2. Install **SolarWatch server**. On its **Configuration** tab set the
    **API key** (24+ random characters) and **Secret key** (32+), and
    optionally a **Web password** for opening the dashboard outside Home
-   Assistant. Save, turn on **Show in sidebar** and **Start**.
+   Assistant and an **Installer password** for the Installer section. Save, turn on **Show in sidebar** and **Start**.
 3. In the app, **Settings > SolarWatch server > Use a SolarWatch server**:
    server address `http://<Home Assistant's address>:8787`, the API key,
    **Test connection**, then **Use SolarWatch server**.
@@ -651,7 +709,9 @@ To move to another machine (or keep a copy away from this one), use a
 and `-shm` files while running). Include the folder in your computer's backups.
 For a copy you can move anywhere, `GET /api/v1/export` downloads all history
 and settings (passwords masked unless you add `?secrets=true`), and
-`POST /api/v1/import?settings=true` loads it into a fresh server.
+`POST /api/v1/import?settings=true` loads it into a fresh server. Both
+`secrets=true` and `settings=true` need an installer unlock (see
+[docs/API.md](API.md#installer-section)).
 
 **App settings backups:** in the app, **Settings > SolarWatch server > Back up
 and restore** can
@@ -661,6 +721,31 @@ copy them like any other file, and your backups pick them up with the rest
 of the folder. They're protected by
 the passphrase chosen in the app, not by `SW_SECRET_KEY`, so they can also be
 restored on a phone straight from the file.
+
+**Scheduled backups:** in the Installer section (app: **Settings > SolarWatch
+server > Installer > Scheduled backups**; web interface: **Settings >
+Installer**), the server can make a full server backup by itself every day,
+week or month, either everything or settings only, and keep the newest few.
+They're off until you switch them on, and need no stack changes. They go to:
+
+- **The data folder:** `server-backups` inside it (`/data/server-backups` in
+  the container), so your computer's backups of the folder pick them up.
+  On their own they don't survive losing the disk.
+- **Google Drive:** make a free OAuth client in Google Cloud once (enable the
+  Google Drive API, set the OAuth consent screen to External and publish it
+  to *In production* so the sign-in doesn't expire after 7 days, then create
+  an OAuth client of type *TVs and Limited Input devices*). Paste its client
+  ID and secret, tap **Connect Google Drive**, and enter the code shown at
+  google.com/device. The server only gets the `drive.file` scope, so it sees
+  only the files it made, in a "SolarWatch backups" folder. The server needs
+  outbound HTTPS to `oauth2.googleapis.com` and `www.googleapis.com`.
+- **The file share** set up for moving servers.
+
+Each is an ordinary `.swbackup` protected by the passphrase you choose, and
+restores from **Show backups** or like any other server backup. A
+settings-only restore keeps the history already on the server. A full backup
+needs about the database's size in free space in the data folder while it's
+made.
 
 Keep `SW_SECRET_KEY` with your backups (in your password manager, not in the
 same folder): the stored passwords in the database can't be read without it.
@@ -690,7 +775,9 @@ backup (`VACUUM INTO`), so the server keeps running while it's made.
 **Steps**
 
 1. In the app, while it's connected to the old server: **Settings >
-   SolarWatch server > Back up and restore > Back up server**. Choose a
+   SolarWatch server > Installer**, unlock it with the installer password,
+   then **Back up server** (the web interface's **Settings > Installer** has
+   the same buttons). Choose a
    passphrase (at least 8 characters; write it down) and where it goes:
    - **A file on this phone.** Android's file picker also offers Google Drive,
      OneDrive or Dropbox if their apps are installed, which makes a free
@@ -703,9 +790,12 @@ backup (`VACUUM INTO`), so the server keeps running while it's made.
      writes the file itself, so nothing large passes through the phone.
 2. Set up the new server: a new stack ([steps 1 to 5](#1-make-the-two-keys)) or
    the [Home Assistant add-on](#home-assistant-add-on). It can have new keys.
+   Give it an [installer password](#installer-section-optional) too: restoring
+   needs one.
 3. In the app, enter the new server's address and API key under **Use a
    SolarWatch server** and tap **Test connection**.
-4. **Back up and restore > Restore server**, pick the file on the phone (or,
+4. **Installer** (unlocked with the new server's installer password) **>
+   Restore server**, pick the file on the phone (or,
    after entering the same **File share** details, the backup on the share),
    and enter its passphrase. The server checks the file, swaps in the restored
    database and restarts by itself within a few seconds. The database it

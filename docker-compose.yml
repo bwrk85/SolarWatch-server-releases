@@ -37,6 +37,11 @@ services:
       # Optional: true keeps the web interface to reading only (no Settings page);
       # settings can then only be changed in the app.
       SW_WEB_READ_ONLY: ${SW_WEB_READ_ONLY:-false}
+      # Optional: the installer password (at least 12 characters, different from the
+      # API key and web password). It unlocks the Installer section in the app and
+      # the web interface: server backups, restores, scheduled backups, moving to a
+      # new machine and resetting the server. Blank keeps those off. See docs/DEPLOY.md, "Installer section".
+      SW_INSTALLER_PASSWORD: ${SW_INSTALLER_PASSWORD:-}
       # Optional: how much the server logs (ERROR, WARN, INFO, DEBUG or TRACE) until
       # a level is chosen in the app. Logs go to logs/ in the data folder.
       SW_LOG_LEVEL: ${SW_LOG_LEVEL:-INFO}

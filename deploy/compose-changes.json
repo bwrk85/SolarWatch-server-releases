@@ -18,6 +18,13 @@
       "stackEnv": {
         "SW_WEB_READ_ONLY": "false"
       }
+    },
+    {
+      "since": "0.5.1",
+      "why": "Lets you turn on the Installer section (server backups, restores, moving to a new machine and resetting the server) by setting SW_INSTALLER_PASSWORD under the stack's environment variables. Blank keeps it off.",
+      "environment": {
+        "SW_INSTALLER_PASSWORD": "${SW_INSTALLER_PASSWORD:-}"
+      }
     }
   ]
 }

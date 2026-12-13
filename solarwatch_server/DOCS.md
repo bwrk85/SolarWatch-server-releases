@@ -28,6 +28,10 @@ Apps > Install app**.
      somewhere safe.
    - **Web password** (optional): only needed to open the dashboard outside
      Home Assistant, at `http://<Home Assistant's address>:8787`.
+   - **Installer password** (optional, 12+ characters): unlocks the Installer
+     section in the app and the dashboard, where server backups, restores,
+     moving to a new machine and resetting the server live. Leave it blank to
+     keep those off; you can add it here later.
    Press **Save**.
 5. On the **Info** tab, turn on **Show in sidebar** and press **Start**. The
    **Log** tab should say `SolarWatch server ... on port 8080` and
@@ -121,6 +125,13 @@ share, Google Drive or Home Assistant Cloud, and restoring one on a new Home
 Assistant brings the add-on back as it was. Keep your secret key too: a
 restored Home Assistant backup needs the same one.
 
+The add-on can also back itself up on a schedule: **Installer > Scheduled
+backups** in the app or the dashboard's Settings. Choose everything or
+settings only, how often, how many to keep, and where: the add-on's data
+folder (left out of Home Assistant's backups, which already hold the
+database), your Google Drive, or a Windows/NAS file share. It's off until you switch it on; the app's **Help >
+Scheduled server backups** has the Google Drive steps.
+
 ## Moving to or from another server
 
 The app's full server backup moves everything (history, settings, stored
@@ -130,11 +141,14 @@ Assistant, or back to Portainer. The new server can have a different secret
 key.
 
 1. In the app, connected to the old server: **Settings > SolarWatch server >
-   Back up and restore > Back up server**. Choose a passphrase and save the
+   Installer**, unlock it with the installer password, then **Back up
+   server**. Choose a passphrase and save the
    file on the phone (Google Drive and other cloud drives show up in the
    picker too) or on a Windows/NAS file share (**File share** sets it up).
-2. Install and start this add-on, then connect the app to it as above.
-3. **Back up and restore > Restore server**, pick the backup and enter its
+2. Install and start this add-on with an **Installer password** set, then
+   connect the app to it as above.
+3. **Installer** (unlocked with this add-on's installer password) **> Restore
+   server**, pick the backup and enter its
    passphrase. The add-on restarts by itself to finish.
 4. Stop the old server so the two don't both poll the same devices or send the
    same sensors.

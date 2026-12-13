@@ -6,6 +6,17 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.5.1 (2026-12-13)
+
+- The Home Assistant install steps (docs, add-on documentation and Help) now match current Home Assistant, where add-ons are called apps: Settings > Apps > Install app > ⋮ > Repositories.
+- Scheduled backups, in the Installer section of the app and the web interface: the server backs itself up every day, week or month, either everything (history and settings) or settings only, and keeps the newest few. Backups go to the data folder (`/data/server-backups`), your Google Drive (with a Google Cloud OAuth client of your own) or the file share. Off until you switch it on. Restoring a settings-only backup keeps the history already on the server. No stack changes are needed.
+- Clouds in the web House view now drift below the Grid and Solar figures, so they no longer hide the numbers (most noticeable in dark mode).
+- New Installer section, in the app (Settings → SolarWatch server → Installer) and the web interface (Settings → Installer), unlocked with a separate installer password set as `SW_INSTALLER_PASSWORD` (or Installer password in the Home Assistant add-on). Full server backups and restores, the file share, loading an app backup and a new Reset server live there. Without the password set, they're off. An in-app server update adds the new line to the stack.
+- A phone or tablet added to a server that's already set up now always takes the server's settings, so it can't overwrite them.
+- Replacing every setting through the API (`PUT /api/v1/settings`, loading an app backup, importing with `settings=true`), exporting with `secrets=true` and deleting a settings backup now need the installer password too.
+- The web interface's Help now matches the app's: topics are in folding sections (Set up devices, with Hybrid inverters, Inverters, EV chargers and Cars inside it, then Using the SolarWatch app, Using the SolarWatch server and When something is wrong), each in alphabetical order, and search finds topics by brand, model, kind of device or any other word.
+- Connect the Android app without typing: the web interface's Settings > Server > Share connection with an app shows a QR code with the server's address, API key and (if you enter them) Cloudflare Access details. Tap Scan QR code in the app to use it. It asks for the web password again and hides the code after two minutes.
+
 ## 0.5.0 (2026-12-13)
 
 - The web interface now has a Settings page with the same settings as the app, so you can set up and run SolarWatch from any browser, including an iPhone, without the Android app. Passwords and keys are never shown in the browser. Set `SW_WEB_READ_ONLY=true` to keep the web interface to reading only.

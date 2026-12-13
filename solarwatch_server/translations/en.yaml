@@ -8,6 +8,9 @@ configuration:
   web_password:
     name: Web password
     description: Optional. Only needed to open the dashboard outside Home Assistant (at http://<address>:8787). Inside Home Assistant, open SolarWatch in the sidebar.
+  installer_password:
+    name: Installer password
+    description: Optional, at least 12 characters and different from the other two. Unlocks the Installer section in the app and the dashboard (server backups, restores, moving to a new machine, resetting the server). Blank keeps those off.
   log_level:
     name: Log level
     description: How much the server logs until a level is chosen in the app.
