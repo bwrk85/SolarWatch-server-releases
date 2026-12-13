@@ -96,6 +96,24 @@ works out each hour's and day's share. Power figures are in watts (grid
 positive when importing, battery positive when discharging, as in the app),
 and also come split into import/export and charge/discharge.
 
+### Reading your Home Assistant sensors
+
+SolarWatch can also show power sensors you already have in Home Assistant,
+such as a hot water system, pool pump or smart plug. Send each one to MQTT,
+for example with MQTT Statestream in `configuration.yaml`:
+
+```yaml
+mqtt_statestream:
+  base_topic: ha_states
+  include:
+    entities:
+      - sensor.hot_water_power
+```
+
+Then in the app (Settings > SolarWatch server > Home Assistant (MQTT)) tap
+**Add sensor** under **Read from Home Assistant**, enter a name, the topic
+`ha_states/sensor/hot_water_power/state` and W or kW, and press **Save**.
+
 ## Updates
 
 Home Assistant updates the add-on: when a new version is released it shows

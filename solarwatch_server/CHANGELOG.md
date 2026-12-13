@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.0 (2026-12-13)
+
+- The server can now read power sensors you already have in Home Assistant, such as a hot water system, pool pump or smart plug, from your MQTT broker. Add them under Home Assistant (MQTT) → Read from Home Assistant in the app or the web Settings page. They show under Right now on the dashboard and on the app's Now tab, and the server keeps one reading a minute (new `/api/v1/history/extras` endpoint).
+- New alerts: the server watches around the clock for grid power bought at a price above zero (for 5 minutes) and the home battery reaching its reserve. They show at the top of the dashboard's Right now, are in `/api/v1/live` as `alerts`, and the app sends them as phone notifications.
+- Amber Electric customers: the server now fetches Amber's actual half-hour prices for the last 35 days and prices daily totals, the graphs' money figures and This bill so far with them instead of the rates in Settings. New `/api/v1/history/prices` endpoint, which the app uses to price its own Trends.
+
 ## 0.5.4 (2026-12-13)
 
 - New This bill so far card on the dashboard: what grid power has cost since your bill started, the supply charges, what exports earned and your net, and how many days you paid nothing for grid power (and how many in a row). Set the day your bill starts in Settings → Energy and money → Grid purchase rates. New `/api/v1/history/goal` endpoint.

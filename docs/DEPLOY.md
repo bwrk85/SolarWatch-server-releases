@@ -565,6 +565,28 @@ hour's and day's share from them. They're kept in the server's database, so a
 restart doesn't reset them. The topics and sensors are listed in
 [API.md](API.md#home-assistant-mqtt).
 
+**Reading Home Assistant sensors.** It works the other way too: the server can
+read power sensors you already have in Home Assistant (a hot water system,
+pool pump, smart plug or separate CT clamp) from the same broker, show them on
+the app's Now tab and the web dashboard, and keep one reading a minute.
+Publishing must be on. Make Home Assistant send each sensor to MQTT, for
+example with MQTT Statestream in `configuration.yaml`:
+
+```yaml
+mqtt_statestream:
+  base_topic: ha_states
+  include:
+    entities:
+      - sensor.hot_water_power
+```
+
+Then add it under **Read from Home Assistant** in the same Settings card (or
+the web Settings page, Server > Home Assistant (MQTT)): a name, the topic
+(`ha_states/sensor/hot_water_power/state` here) and W or kW. Devices that talk
+MQTT themselves (Shelly, Tasmota, Zigbee2MQTT) can be read straight from their
+own power topic. A message can be a plain number or JSON with a `value`,
+`state` or `power` field. Nothing new is needed in the stack.
+
 **If it doesn't connect:** the status line gives the reason. *Nothing
 answered* means the address or port is wrong, the broker isn't running, or
 the container can't reach it (from inside a container, `localhost` is the

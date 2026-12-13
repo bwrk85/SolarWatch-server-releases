@@ -9,7 +9,7 @@ You don't need it to use the app. It helps if you want:
 - chargers that report over OCPP, which only the server can receive.
 - SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view, graphs, Help and **Settings** as the app, which you can add to your home screen and open like an app, and which can show a QR code to connect the Android app on a phone or wall console without typing,
 - the app on several phones, tablets or a wall console at once, all sharing the server's settings (a change on one shows up on the others within seconds),
-- Home Assistant: run it as a Home Assistant add-on with the dashboard in the sidebar, and get solar, home, battery, grid and EV sensors (with kWh totals for the Energy dashboard) over MQTT.
+- Home Assistant: run it as a Home Assistant add-on with the dashboard in the sidebar, and get solar, home, battery, grid and EV sensors (with kWh totals for the Energy dashboard) over MQTT. It can read your own Home Assistant power sensors (hot water, pool pump, smart plugs) the other way, too.
 - an easy move to new hardware: a full, passphrase-encrypted server backup that you save to your phone or a file share and restore on a new Portainer stack or the Home Assistant add-on (and back again).
 - scheduled backups (off until you switch them on): everything or settings only, every day, week or month, kept in the server's data folder, your Google Drive or a file share.
 
