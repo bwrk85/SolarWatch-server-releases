@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.5.3 (2026-12-13)
+
+- Home Assistant now gets every SolarWatch sensor announced as soon as the server connects to MQTT, instead of some readings arriving a round before their sensor existed.
+
+- Help explains the app's new landscape layout: the house full screen on the Now tab, with the tabs in a ☰ menu.
+
 ## 0.5.2 (2026-12-13)
 
 - The connection QR code in the web interface is bigger and simpler for a wall console's front camera to read, and has a Dark code option (light squares on black) for when the camera picture looks washed out.
