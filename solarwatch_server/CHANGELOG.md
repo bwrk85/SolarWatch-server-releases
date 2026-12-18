@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.3 (2026-12-18)
+
+- The Help section now describes EV charging on the power and daily charts. (The web graphs already showed it.)
+- In the web dashboard's new photographic house, the energy flow lines are now bolder with a dark edge, and each one has its own route into the inverter so they no longer run on top of each other.
+- The new photographic house in the web dashboard now has a portrait picture on a narrow screen such as a phone held upright: a taller view of the same house with the reading cards over its top (Selling, Buying, Solar) and bottom (Home, Battery, EV), instead of a grid under the picture.
+
 ## 0.6.2 (2026-12-18)
 
 - The web dashboard has a new photographic house, the same as the app's new "New house" view: press "Preview the new house" above the House. It follows your local sunrise and sunset (dawn, day, dusk and night, the moon in its real phase, the car's lights and the lamps coming on in the dark), shows each reading in its own bordered card and moves energy as glowing dots along the cables. On a narrow screen the cards sit in a grid under the picture. The usual house is still there.

@@ -317,7 +317,8 @@ The House view has a second, photographic look: press **Preview the new house**
 above it (the app's **New house** choice on the Now tab is the same view). It
 fades between dawn, day, dusk and night photographs of one house, with each
 reading (Selling, Solar, Buying, EV, Battery, Home) in a bordered card and the
-energy flows moving along the cables. **Automatic** follows the sun at the
+energy flows moving along the cables. On a narrow screen it switches to a taller
+portrait picture with the cards over its top and bottom. **Automatic** follows the sun at the
 saved location; the list next to the button picks a time of day to preview.
 It needs nothing extra in the stack: its pictures are inside the image.
 
