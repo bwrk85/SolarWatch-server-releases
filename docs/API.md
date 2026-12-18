@@ -36,7 +36,7 @@ Cloudflare Access, the pages need the Access token too.
 | `GET /login` | The sign-in page. |
 | `POST /login` | Form field `password`. On success sets the `sw_session` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS) and redirects to `/`. Wrong passwords count towards a block of 10 in 10 minutes per address, kept apart from wrong API keys. A post whose `Origin` is another site is refused. |
 | `POST /logout` | Ends the sign-in and redirects to `/login`. |
-| `GET /web/app.js`, `/web/house.js`, `/web/house-photo.js` (and its pictures, `/web/house-photo-<name>.webp` and `.jpg`), `/web/help.js`, `/web/settings.js`, `/web/install.js`, `/web/app.css`, `/web/icon.svg` | The pages' scripts, styles and icon (no data in them). |
+| `GET /web/app.js`, `/web/house.js`, `/web/house-photo.js` (and its pictures, `/web/house-photo-<name>.webp` and `.jpg`), `/web/help.js`, `/web/settings.js`, `/web/install.js`, `/web/app.css`, `/web/house-photo.css`, `/web/icon.svg` | The pages' scripts, styles and icon (no data in them). |
 | `GET /web/manifest.webmanifest`, `/web/icon-192.png`, `/web/icon-512.png`, `/web/apple-touch-icon.png`, `GET /sw.js` | What a phone needs to add the web interface to its home screen (no sign-in needed, no data in them). The service worker caches nothing. |
 
 A signed-in browser may call these, with the `sw_session` cookie and the

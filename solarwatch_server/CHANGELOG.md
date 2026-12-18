@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.5 (2026-12-19)
+
+- Fixed the web dashboard's House reading cards, which showed as bare text without their boxes in v0.6.4. Their styles now load from a stylesheet.
+
 ## 0.6.4 (2026-12-19)
 
 - The web dashboard's This bill so far card leads with your net figure, green when you're ahead and red when you owe, with grid power, supply charges and exports earned underneath.
