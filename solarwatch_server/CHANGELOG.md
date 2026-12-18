@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.7 (2026-12-19)
+
+- The server log now hides more secrets: the server's own settings (API key, secret key, web and installer passwords) when Portainer is read at Trace level, other cloud logins and keys such as Solcast's, keys inside web addresses, email addresses in login forms, and login codes in redirects.
+- Fixed the server failing every request with "Something went wrong on the server: StackOverflowError" when its log was set to Trace and a response held a very long value (such as Cloudflare Access's certificates). If you hit this, set the log level back to Info in the app (Settings → App → Logging) until you update.
+- The Solar card on the web House view shows what each inverter is making again (for example "GoodWe 2.1 · SolarEdge 3.4 kW") when you have more than one inverter. With a single inverter the card looks the same as before.
+- SolarEdge live power from the website is now read every 15 seconds while the web dashboard, House view or app is open and showing (it was once a minute), and once a minute when nobody is looking (a hidden tab, or the phone or wall tablet's screen off) or for an hour after SolarEdge asks SolarWatch to slow down. Switch it off in Settings → SolarEdge → Live power from the website → Faster live power while watching. New setting `solarEdgeFastMode`.
+
 ## 0.6.6 (2026-12-19)
 
 - New Compare plans card on the web dashboard: enter another plan's grid purchase rates (time blocks, daily limits and over-limit rates), solar feed-in tariff and daily supply charge in Settings → Energy and money → Compare plans, and it works out what each bill would have cost on it next to what you pay now, with arrows to step through past bills. It can also show a bill with no solar or battery, buying everything from the grid. Billing can follow your main settings or use its own cycle (Monthly, Quarterly or Every 4 weeks) and first day. New `/api/v1/history/compare` endpoint; new settings `comparePurchase`, `compareFeedIn`, `compareSupply`, `compareOwnBilling`, `compareBillingCycle` and `compareBillingStartDate`.
