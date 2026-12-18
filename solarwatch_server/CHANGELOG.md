@@ -6,6 +6,17 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.4 (2026-12-19)
+
+- The web dashboard's This bill so far card leads with your net figure, green when you're ahead and red when you owe, with grid power, supply charges and exports earned underneath.
+- New bill cycle setting in Settings → Energy and money → Grid purchase rates: Monthly, Quarterly or Every 4 weeks, plus the first day of any one of your bills. It replaces "Each bill starts on day"; existing settings keep working until you enter a date.
+- The web House's reading cards are a little taller, so the detail line under each figure (such as "Exporting to the grid") is no longer clipped.
+- The web House's battery card shows its charge as a big percentage under the icon, as well as the bar, so it can always be read.
+- The web dashboard's House is now the photograph, the same as the app's: it opens by default (the "Preview the new house" button and the Time list are gone), and its time of day follows your location exactly: dawn from first light to sunrise, day until sunset, dusk until last light, then night. `/api/v1/live`'s `sky` gains `phase`.
+- On the web graphs you can now tap a name in the key (Solar, Home, Grid, Battery, EV) to hide or show it, as in the app. The EV line and EV bars were already there.
+- The Battery plan can now be told how careful to be and can plan your car. Under Settings → Energy and money → Battery and solar panels → Battery plan and car, set the safety margin and enter the car's battery size, the lowest charge you want, when you leave and the charger's power: the plan then says how to get the car there from spare solar and the free window, with any rest costed. The web dashboard shows how long the battery lasts under the house picture, and a new Home Assistant sensor, Car charge needed by departure, carries the kWh. `/api/v1/plan` gains `evLine` and `evNeededKWh`; new settings `planMarginPct`, `evCapacityKWh`, `evMinChargePct`, `evDepartureTime` and `evChargeKW`.
+- New Battery plan: the server works out how long your battery lasts through the forecast, the paid imports to expect, and how much to top up from the grid in your free window to avoid paying. It's on the dashboard and in the app, the app gets a "Top up the battery" notification, and Home Assistant gets three sensors (Paid imports expected, Advised battery top-up, Battery lasts for). It only advises; nothing is controlled. New `/api/v1/plan` endpoint and a new `TOP_UP_ADVISED` alert.
+
 ## 0.6.3 (2026-12-18)
 
 - The Help section now describes EV charging on the power and daily charts. (The web graphs already showed it.)

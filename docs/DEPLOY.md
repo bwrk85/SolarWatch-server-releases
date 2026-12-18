@@ -313,26 +313,24 @@ icon. Nothing is stored on the phone besides the sign-in.
 Behind Cloudflare Access, sign in to Cloudflare in the browser first; the app
 icon then opens straight to SolarWatch until the Access session ends.
 
-The House view has a second, photographic look: press **Preview the new house**
-above it (the app's **New house** choice on the Now tab is the same view). It
-fades between dawn, day, dusk and night photographs of one house, with each
-reading (Selling, Solar, Buying, EV, Battery, Home) in a bordered card and the
-energy flows moving along the cables. On a narrow screen it switches to a taller
-portrait picture with the cards over its top and bottom. **Automatic** follows the sun at the
-saved location; the list next to the button picks a time of day to preview.
-It needs nothing extra in the stack: its pictures are inside the image.
+The House view is a photograph of one house. It fades between dawn, day, dusk
+and night pictures, with each reading (Selling, Solar, Buying, EV, Battery,
+Home) in a bordered card and the energy flows moving along the cables. On a
+narrow screen it switches to a taller portrait picture with the cards over its
+top and bottom. The time of day follows the sun at the location saved in the
+app's settings (Settings > App > Sunrise and sunset): dawn from first light
+(the sun 6 degrees below the horizon) to sunrise, day until sunset, dusk until
+last light, then night, with the moon in its real phase and the car's lights
+and lamps on in the dark. The location itself isn't sent to the browser, only
+the time of day (`sky.phase`) and the moon's phase. Without a location, night
+is guessed from the solar output. It needs nothing extra in the stack: its
+pictures are inside the image.
 
-The House view's sky follows sunrise and sunset at the location saved in the
-app's settings (Settings > App > Sunrise and sunset), with the moon in its
-real phase and the forecast weather there: clouds, overcast, rain, snow, fog
-or a storm. The location itself isn't sent to the browser, only whether it's
-day or night and the weather. Without one, night is guessed from the solar
-output and there's no weather.
-
-The weather comes from Open-Meteo (open-meteo.com), a free service with no
-account or key. The server asks it about every 20 minutes, sending only the
-rough location (2 decimal places, about a kilometre), so the Docker host needs
-internet access for it. Without a forecast the sky is simply drawn clear.
+The server still asks Open-Meteo (open-meteo.com), a free service with no
+account or key, about every 20 minutes for the weather at the saved location,
+sending only the rough location (2 decimal places, about a kilometre), so the
+Docker host needs internet access for it. The weather is in `/api/v1/live`'s
+`sky` and feeds the forecast below.
 
 The solar forecast also uses Open-Meteo. If you add a free Solcast account
 (Settings → Energy and money → Solcast (optional): the API key from
@@ -566,7 +564,7 @@ Differences from the Docker stack:
 The server can publish its live figures and energy totals to an MQTT broker,
 and Home Assistant adds them by itself (MQTT discovery) as a device called
 **SolarWatch**: solar, home, grid import and export, battery power and
-level, EV charging, self-powered share, and kWh totals for the Energy
+level, EV charging, self-powered share, the battery plan (paid imports expected, advised top-up, how long the battery lasts) and kWh totals for the Energy
 dashboard. It's off until you switch it on.
 
 1. You need an MQTT broker that Home Assistant uses, usually the **Mosquitto
