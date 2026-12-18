@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.2 (2026-12-18)
+
+- The web dashboard has a new photographic house, the same as the app's new "New house" view: press "Preview the new house" above the House. It follows your local sunrise and sunset (dawn, day, dusk and night, the moon in its real phase, the car's lights and the lamps coming on in the dark), shows each reading in its own bordered card and moves energy as glowing dots along the cables. On a narrow screen the cards sit in a grid under the picture. The usual house is still there.
+- Panels can now be set per inverter: if some panels are on your primary inverter and others on a second one, give each panel group its inverter number and each inverter its own limit (Settings → Energy and money → Battery and solar panels). The solar forecast limits each inverter's panels by that inverter's own limit. New settings field `inverterLimits`, and `solarArrays` groups can end with the inverter number.
+- New solar and home-use forecast. Every hour the server fetches the weather forecast from Open-Meteo and works out how much your panels should make over the next days, scaled to what they really make, next to what the home usually uses. The dashboard has a new Next days section and the app a Next days card; each evening's forecast for the next day is kept and checked against what happened. It needs your location and panels in Settings. New `/api/v1/forecast` endpoint.
+- The forecast can now use Solcast for the solar numbers: add your free Solcast API key and rooftop site IDs under Settings → Energy and money → Solcast (optional). The server asks about every 6 hours per site, stays within the free 10 requests a day, and falls back to Open-Meteo if Solcast fails. Home use now also allows for hot and cold days once it has learned that temperature affects your use. `/api/v1/forecast` gains `solarSource`, `homeTempKWhPerDegree` and `solcast`.
+
 ## 0.6.1 (2026-12-13)
 
 - The setup guide now explains trying the server on your home network first, with a plain http:// address and no Cloudflare. Pairs with the app fix that lets http:// addresses like http://192.168.1.10:8787 connect.

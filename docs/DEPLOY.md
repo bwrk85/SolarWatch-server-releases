@@ -313,6 +313,14 @@ icon. Nothing is stored on the phone besides the sign-in.
 Behind Cloudflare Access, sign in to Cloudflare in the browser first; the app
 icon then opens straight to SolarWatch until the Access session ends.
 
+The House view has a second, photographic look: press **Preview the new house**
+above it (the app's **New house** choice on the Now tab is the same view). It
+fades between dawn, day, dusk and night photographs of one house, with each
+reading (Selling, Solar, Buying, EV, Battery, Home) in a bordered card and the
+energy flows moving along the cables. **Automatic** follows the sun at the
+saved location; the list next to the button picks a time of day to preview.
+It needs nothing extra in the stack: its pictures are inside the image.
+
 The House view's sky follows sunrise and sunset at the location saved in the
 app's settings (Settings > App > Sunrise and sunset), with the moon in its
 real phase and the forecast weather there: clouds, overcast, rain, snow, fog
@@ -324,6 +332,14 @@ The weather comes from Open-Meteo (open-meteo.com), a free service with no
 account or key. The server asks it about every 20 minutes, sending only the
 rough location (2 decimal places, about a kilometre), so the Docker host needs
 internet access for it. Without a forecast the sky is simply drawn clear.
+
+The solar forecast also uses Open-Meteo. If you add a free Solcast account
+(Settings → Energy and money → Solcast (optional): the API key from
+toolkit.solcast.com.au and up to two rooftop site IDs), the server also needs
+internet access to api.solcast.com.au. It asks about every 6 hours per site, within
+the free plan's 10 requests a UTC day (the count is kept in the data volume, so
+restarts don't spend more), and the API key is stored encrypted like the other
+passwords. Nothing else in the stack changes: no new variables, ports or volumes.
 
 ### Turn it on
 
