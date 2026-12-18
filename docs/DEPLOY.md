@@ -332,7 +332,7 @@ sending only the rough location (2 decimal places, about a kilometre), so the
 Docker host needs internet access for it. The weather is in `/api/v1/live`'s
 `sky` and feeds the forecast below.
 
-The solar forecast also uses Open-Meteo. If you add a free Solcast account
+The solar forecast also uses Open-Meteo. Solcast can be switched off and on in the same card (`solcastEnabled`) without removing the key; both forecasts are kept in the history either way. If you add a free Solcast account
 (Settings → Energy and money → Solcast (optional): the API key from
 toolkit.solcast.com.au and up to two rooftop site IDs), the server also needs
 internet access to api.solcast.com.au. It asks about every 6 hours per site, within
