@@ -26,7 +26,7 @@ importing, battery positive = discharging. Errors come back as
 With `SW_WEB_PASSWORD` set, the server also serves a web interface for
 browsers: a dashboard, a Settings page and Help. Without it, these pages
 answer 404 with a note saying how to turn it on. When the server checks
-Cloudflare Access, the pages need the Access token too.
+Cloudflare Access, the pages need the Access token too (unless `SW_CF_ACCESS_WEB=false`, which lets the pages and the calls made with a web sign-in through without it; calls with the API key still need it). `POST /logout` also redirects to `/cdn-cgi/access/logout` when the request came through Cloudflare Access, ending that session too.
 
 | Method and path | What it does |
 | --- | --- |

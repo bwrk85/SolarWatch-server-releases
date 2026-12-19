@@ -262,6 +262,8 @@ Access. Add these to the stack's environment variables and redeploy:
 
 With these set, a request without a valid Access token is refused even if it
 has the right API key, for example from inside your network on port 8787.
+`SW_CF_ACCESS_WEB=false` (optional) takes the web dashboard out of this check;
+see [Web interface](#web-interface-optional).
 
 | The app says | What it means |
 | --- | --- |
@@ -384,9 +386,31 @@ web pages check the Access token too, so at home on port 8787 you'll see
 "Cloudflare Access is required". Use the Cloudflare address, or remove those
 two variables if you want the web interface at home without Cloudflare.
 
-Don't use a **Bypass** policy for the web interface: anyone on the internet
-could then try passwords on it, and with the token check on it wouldn't work
-anyway.
+Pressing **Sign out** ends the SolarWatch sign-in and, when the dashboard is
+behind Access, your Cloudflare session on that browser too.
+
+### Or leave the dashboard out of Cloudflare Access
+
+If you'd rather not sign in to Cloudflare to see the dashboard, set
+`SW_CF_ACCESS_WEB` to `false` in the stack and redeploy. The pages and their
+web-password sign-in then no longer need the Access token, but anything sent
+with the API key (the app) still does. Then in Cloudflare, on the SolarWatch
+Access application:
+
+1. Keep the **Service Auth** policy for the `SolarWatch app` token, and make
+   sure it is **first** in the list, so the app's requests get an Access token.
+2. Add a **Bypass** policy below it, **Include: Everyone**, so browsers reach
+   the dashboard without Cloudflare's sign-in. (Or delete the `People` Allow
+   policy, which is no longer needed.)
+
+The web password becomes the only lock on the dashboard, so make it long
+(at least 12 characters; ten wrong tries block an address for ten minutes).
+The API stays locked: a request with the API key but no Access token is
+refused. Because the dashboard no longer goes through Access, **Sign out** only
+ends the SolarWatch sign-in.
+
+Don't use a Bypass policy *without* the web password set and a strong
+password: anyone on the internet could then try passwords on the dashboard.
 
 ### Web interface problems
 

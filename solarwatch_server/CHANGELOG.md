@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.9 (2026-12-19)
+
+- New option `SW_CF_ACCESS_WEB=false` lets the web dashboard through without Cloudflare Access (it keeps its own web password) while the API and the app still need the Access service token. Leave it out to keep Access on the dashboard as before.
+- **Sign out** in the web dashboard now also signs you out of Cloudflare Access on that browser, when the dashboard is behind Access.
+- The web Help now describes the ☰ menu that replaced the app's bottom tabs in portrait.
+- The web dashboard logo, browser tab icon and home-screen icon now match the app icon: a sun over a solar panel on a dark background.
+
 ## 0.6.8 (2026-12-19)
 
 - The web House view now only shows what you have: with no EV charger set up the car, the wall charger, and the EV card and line are left out, and with no battery the wall battery, its card and its line are too.

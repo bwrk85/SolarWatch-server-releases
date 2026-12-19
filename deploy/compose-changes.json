@@ -25,6 +25,16 @@
       "environment": {
         "SW_INSTALLER_PASSWORD": "${SW_INSTALLER_PASSWORD:-}"
       }
+    },
+    {
+      "since": "0.6.9",
+      "why": "Lets you take the web dashboard out of Cloudflare Access (it keeps its web password) by setting SW_CF_ACCESS_WEB=false; the app's API still needs Access. Left at true, nothing changes.",
+      "environment": {
+        "SW_CF_ACCESS_WEB": "${SW_CF_ACCESS_WEB:-true}"
+      },
+      "stackEnv": {
+        "SW_CF_ACCESS_WEB": "true"
+      }
     }
   ]
 }
