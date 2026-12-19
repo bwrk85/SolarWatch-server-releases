@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.8 (2026-12-19)
+
+- The web House view now only shows what you have: with no EV charger set up the car, the wall charger, and the EV card and line are left out, and with no battery the wall battery, its card and its line are too.
+
 ## 0.6.7 (2026-12-19)
 
 - The server log now hides more secrets: the server's own settings (API key, secret key, web and installer passwords) when Portainer is read at Trace level, other cloud logins and keys such as Solcast's, keys inside web addresses, email addresses in login forms, and login codes in redirects.

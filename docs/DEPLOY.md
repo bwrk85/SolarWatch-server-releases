@@ -321,7 +321,7 @@ top and bottom. The time of day follows the sun at the location saved in the
 app's settings (Settings > App > Sunrise and sunset): dawn from first light
 (the sun 6 degrees below the horizon) to sunrise, day until sunset, dusk until
 last light, then night, with the moon in its real phase and the car's lights
-and lamps on in the dark. The location itself isn't sent to the browser, only
+and lamps on in the dark. It only shows what you have: without an EV charger the car, the wall charger, and the EV card and line are left out, and without a battery the wall battery, its card and its line are too. The location itself isn't sent to the browser, only
 the time of day (`sky.phase`) and the moon's phase. Without a location, night
 is guessed from the solar output. It needs nothing extra in the stack: its
 pictures are inside the image.
