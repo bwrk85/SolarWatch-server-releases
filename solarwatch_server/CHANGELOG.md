@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.14 (2026-12-20)
+
+- The web House now matches the app: one Grid card for buying and selling, Solar top right, Home and Battery at the bottom with the EV centred above them on a narrow screen. With a Zappi, the EV card shows its charge mode and the kWh added.
+- The EV's share of the live power flows now takes solar first, then the battery, then the grid, matching the app's "Where it's going" card.
+
 ## 0.6.13 (2026-12-20)
 
 - The live data now splits power to the EV (solar, battery and grid to the EV) from the rest of the house, matching the app's "Where it's going" card.
