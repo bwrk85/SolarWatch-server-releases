@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.13 (2026-12-20)
+
+- The live data now splits power to the EV (solar, battery and grid to the EV) from the rest of the house, matching the app's "Where it's going" card.
+
 ## 0.6.12 (2026-12-19)
 
 - The web House's Solar card and the Solar tile now show the same "today" figure as the graphs. Before, they added up each inverter's own daily counter, so a SolarEdge read from its website was left out and the total came up short.
