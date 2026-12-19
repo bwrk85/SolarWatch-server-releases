@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.12 (2026-12-19)
+
+- The web House's Solar card and the Solar tile now show the same "today" figure as the graphs. Before, they added up each inverter's own daily counter, so a SolarEdge read from its website was left out and the total came up short.
+
 ## 0.6.11 (2026-12-19)
 
 - The Next days card on the web dashboard no longer shows the last day until its whole 24 hours are forecast, so it can't look like a tiny day. "Rest of today" is unchanged.
