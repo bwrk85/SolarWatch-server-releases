@@ -46,6 +46,8 @@ In the app, **Settings → SolarWatch server → Installer → Back up server** 
 
 **Installer → Scheduled backups** (app or web interface) has the server back itself up every day, week or month, everything or settings only, keeping the newest few, in its data folder (`/data/server-backups`), your Google Drive or a Windows/NAS file share. Off until you switch it on. See [docs/DEPLOY.md](docs/DEPLOY.md#backups).
 
+**Installer → Polling** (app or web interface) sets how often each source is read, for installers who want a local inverter read faster or a cloud service more gently. Every source has **Back to default**, so the usual pace never has to be remembered.
+
 ## Updates
 
 New versions are listed under [Releases](../../releases). Once the server is set up, the app's **Settings → App updates** can update it for you through Portainer, and it adds anything new that a version needs in the stack. You can also redeploy the stack in Portainer with **Re-pull image** switched on.

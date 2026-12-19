@@ -143,12 +143,14 @@ answer `403` with a message; without `SW_INSTALLER_PASSWORD` set, they answer
 Needing an unlock: everything under `/api/v1/migration`, `PUT /api/v1/settings`,
 `POST /api/v1/settings/import-backup`, `DELETE /api/v1/backups/{name}`,
 `GET /api/v1/export?secrets=true`, `POST /api/v1/import?settings=true` and
-`POST /api/v1/installer/reset`.
+`POST /api/v1/installer/reset` and `/api/v1/installer/polling`.
 
 | Method and path | What it does |
 | --- | --- |
 | `GET /api/v1/installer` | `{"available", "unlocked", "message"?}`: whether `SW_INSTALLER_PASSWORD` is set, and whether the call's `X-SolarWatch-Installer` token is current. |
 | `POST /api/v1/installer/unlock` | `{"password"}`. Answers `{"token", "expiresInSeconds"}`. A wrong password answers `403`; 10 wrong tries in 10 minutes from one address get `429`, kept apart from wrong API keys and web passwords. |
+| `GET /api/v1/installer/polling` | Needs an unlock. `{"sources": [...]}` for every source that is set up: `id` (a source name such as `ZAPPI`), `label`, `defaultSeconds`, `seconds` (the pace now), `custom` (true when it was changed), `minSeconds`, `maxSeconds` (3600) and `note`. The fastest allowed is half the default for sources read every 30 seconds or slower, otherwise 5 seconds. |
+| `POST /api/v1/installer/polling` | Needs an unlock. `{"id", "seconds"?}` sets how often one source is read; leave `seconds` out to put it back to its default. Answers the same list as the `GET`, and applies at once. The paces are kept apart from the settings (so the app saving its settings never changes them) and are in server backups. SolarEdge's website pace is the slow one: "Faster live power while watching" still reads every 15 s while someone is viewing, and after SolarEdge asks to slow down it is read no faster than once a minute. A server reset puts every pace back to its default. |
 | `POST /api/v1/installer/reset` | `{"confirm": "RESET", "history"?: true}`. Puts every setting back to its default and forgets what was learned from the sources (sign-in pauses, SEMS session, battery size, SolarEdge ratio); with `history`, also erases every reading and roll-up. MQTT, Portainer, file share, scheduled backups, logging and the settings backup files are kept. Answers `{"ok", "message"}`, then restarts the server in-process. |
 
 ## Settings

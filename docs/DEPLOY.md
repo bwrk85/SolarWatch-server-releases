@@ -276,7 +276,7 @@ see [Web interface](#web-interface-optional).
 ## Web interface (optional)
 
 The server can show a dashboard in your browser: the app's animated House
-view with live figures, graphs by day, 3 days, week or month, EV charging,
+view with live figures, graphs by day, 3 days, week or month (power as lines, columns or bars, with EV and Battery %), EV charging,
 a CSV download of your history, how each source is doing, and all of the
 app's Help topics (in folding sections, with search by brand, model or keyword). Its **Settings** page has the same settings as the app's
 Settings tab (every system, the SolarEdge and Tesla sign-ins, tariffs,
@@ -434,8 +434,8 @@ password: anyone on the internet could then try passwords on the dashboard.
 ## Installer section (optional)
 
 Full server backups and restores, the file share they use, loading an app
-backup, deleting a settings backup and resetting the server can replace or
-wipe everything for every device. They sit in an **Installer** section, in the
+backup, deleting a settings backup, how often each source is polled and resetting
+the server can replace or wipe everything for every device. They sit in an **Installer** section, in the
 app (**Settings > SolarWatch server > Installer**) and in the web interface
 (**Settings > Installer**), behind a separate installer password. Anyone with
 the app's API key or the web password can still use and set up SolarWatch, but
@@ -452,6 +452,18 @@ it. Without it, the Installer section says it's off and how to turn it on.
 **Use it:** open Installer, enter the password and tap **Unlock**. An unlock
 lasts 30 minutes on that device or browser (the app forgets it when it closes;
 a browser tab forgets it when the tab closes). **Lock** ends it sooner.
+
+**Polling** lists every source that is set up with how often it is read. Type
+a number of seconds and **Save** to change one, for example to read a local
+inverter faster or a cloud service more gently. Each source shows its usual
+pace and has **Back to default**, so nobody has to remember it. The fastest
+allowed is half the usual pace for sources read every 30 seconds or slower
+(5 seconds for the rest), and the slowest is an hour. It takes effect at once.
+SolarEdge's **Faster live power while watching** still applies on top: it reads
+every 15 seconds while someone is viewing, and a rate-limit pause from
+SolarEdge still holds it at a minute or slower. The custom paces are kept with
+the server's data, are in server backups, and **Reset server** puts them back to
+the defaults.
 
 **Reset server** puts every setting back to how a new server starts and
 forgets what was learned from the sources, then restarts the server. Tick

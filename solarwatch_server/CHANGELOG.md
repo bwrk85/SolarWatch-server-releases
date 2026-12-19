@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.10 (2026-12-19)
+
+- New **Polling** part in the Installer section (in the app and the web interface): set how often each source is read, and tap **Back to default** to return a source to its usual pace. It's behind the installer password, since reading a cloud service too often can get the account blocked.
+- The web dashboard's power graph now matches the app: it shows EV charging and the battery's charge (Battery %, a dashed line on a 0–100% scale at the right, switched off until you tap it in the key), has Line, Column and Bar views, joins gaps between readings with a straight line, and remembers your choices in the browser. Every line uses the same colours as the app (grid is now grey, solar orange, battery green, EV purple, Battery % pink).
+- The web House picture no longer has dotted lines joining the cards to the house, matching the app.
+
 ## 0.6.9 (2026-12-19)
 
 - New option `SW_CF_ACCESS_WEB=false` lets the web dashboard through without Cloudflare Access (it keeps its own web password) while the API and the app still need the Access service token. Leave it out to keep Access on the dashboard as before.
