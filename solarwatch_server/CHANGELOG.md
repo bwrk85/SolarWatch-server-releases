@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.11 (2026-12-19)
+
+- The Next days card on the web dashboard no longer shows the last day until its whole 24 hours are forecast, so it can't look like a tiny day. "Rest of today" is unchanged.
+- New **Grid charging** part in the Installer section (app and web interface) for a GoodWe hybrid read over your home network. The server can charge the battery from the grid in the free windows the Battery plan picks, by putting one timed charging group on the inverter. It starts off; a 7-day dry run only logs what it would do; limits cap the battery level, the share of the inverter's power and the changes per day; it reads and lists the inverter's first four time slots (your TOU or Eco mode schedule), notices changes you make in SEMS+ and writes only to the first empty slot, never to one you use; every command is logged and **Stop** (also on the web dashboard) takes the window off at once. It switches itself off if the inverter's clock is wrong, a write isn't kept or something else changes the same group. There is a new `control_log` table (schema 6).
+
 ## 0.6.10 (2026-12-19)
 
 - New **Polling** part in the Installer section (in the app and the web interface): set how often each source is read, and tap **Back to default** to return a source to its usual pace. It's behind the installer password, since reading a cloud service too often can get the account blocked.

@@ -453,6 +453,26 @@ it. Without it, the Installer section says it's off and how to turn it on.
 lasts 30 minutes on that device or browser (the app forgets it when it closes;
 a browser tab forgets it when the tab closes). **Lock** ends it sooner.
 
+**Grid charging** lets the server charge the battery from the grid in the free
+windows the Battery plan picks. It works only with a GoodWe hybrid (ET, EH, BT,
+BH or ESA) that the server reads over the home network (Settings → GoodWe:
+Home Wi-Fi), and it needs the battery size, rates with a free window and a
+forecast so the plan works. While the dry run or grid charging is on, the server reads the
+inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute
+and lists them, marking the one it set itself; a slot you add, change or remove in
+SEMS+ is noticed and logged. It writes only to the first empty slot, never to one
+you use, and leaves a planned window alone if a slot of yours already charges then.
+The inverter's clock must agree with the server's `TZ`. It starts **Off**. **Start dry run** logs what
+it would do for 7 days and writes nothing; only then does **Switch on** work
+(the API has a `skipDryRun` option for installers who know what they're doing).
+Limits: highest battery level, highest share of the inverter's power, the
+inverter's rating in kW and the most changes a day. Every command is read back;
+a write that isn't kept, a changed clock or another controller changing the
+group makes it switch itself off. **Stop** (here, in the app and on the web
+dashboard) switches it off and clears the window straight away. No new
+environment variables, ports or volumes: the settings are kept in the database
+(schema 6 adds the `control_log` table) and are in server backups.
+
 **Polling** lists every source that is set up with how often it is read. Type
 a number of seconds and **Save** to change one, for example to read a local
 inverter faster or a cloud service more gently. Each source shows its usual

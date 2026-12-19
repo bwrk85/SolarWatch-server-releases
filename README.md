@@ -48,6 +48,8 @@ In the app, **Settings → SolarWatch server → Installer → Back up server** 
 
 **Installer → Polling** (app or web interface) sets how often each source is read, for installers who want a local inverter read faster or a cloud service more gently. Every source has **Back to default**, so the usual pace never has to be remembered.
 
+**Installer → Grid charging** (app or web interface) lets the server charge a GoodWe hybrid's battery from the grid in the free windows the Battery plan picks, over your home network. It starts off, begins with a 7-day dry run that only logs, reads and lists the inverter's first four time slots and writes only to the first empty one, keeps to limits you set, and switches itself off if anything looks wrong. **Stop** is always one tap away, also on the web dashboard.
+
 ## Updates
 
 New versions are listed under [Releases](../../releases). Once the server is set up, the app's **Settings → App updates** can update it for you through Portainer, and it adds anything new that a version needs in the stack. You can also redeploy the stack in Portainer with **Re-pull image** switched on.
