@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.15 (2026-12-20)
+
+- The Cars card on the Now tab (app and web dashboard) now says how long until the car is full while it's charging, from the average charging power over the last 30 minutes, or the current power in Fast mode. It needs the car's battery size under Battery and solar panels → Battery plan and car, or in Car charge estimate.
+
 ## 0.6.14 (2026-12-20)
 
 - The web House now matches the app: one Grid card for buying and selling, Solar top right, Home and Battery at the bottom with the EV centred above them on a narrow screen. With a Zappi, the EV card shows its charge mode and the kWh added.
