@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.22 (2026-12-20)
+
+- Sharing past history with the developer now uploads in the background without being slowed down. Server release matching app 0.6.22. The switch is now called "Include my history".
+
 ## 0.6.21 (2026-12-20)
 
 - Fixes sending debug and usage data to the developer when sharing is switched on (larger uploads failed through some proxies). Server release matching app 0.6.21.
