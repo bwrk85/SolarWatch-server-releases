@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.16 (2026-12-20)
+
+- Grid charging now also works with a Sungrow SH hybrid read over Modbus TCP, as well as a GoodWe. Choose the inverter in the Installer's Grid charging section (app or web); changing it switches control off and starts a new dry run. A Sungrow has no timed slot, so the server starts and stops a forced charge, and sets the Sungrow's own maximum charge to the target meanwhile so it stops there even if the server goes away. It only starts when the Sungrow is in self-consumption mode, and `POST /api/v1/control` has new `brand` and `sungrowUnit` fields.
+
 ## 0.6.15 (2026-12-20)
 
 - The Cars card on the Now tab (app and web dashboard) now says how long until the car is full while it's charging, from the average charging power over the last 30 minutes, or the current power in Fast mode. It needs the car's battery size under Battery and solar panels → Battery plan and car, or in Car charge estimate.

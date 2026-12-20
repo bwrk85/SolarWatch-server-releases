@@ -454,9 +454,19 @@ lasts 30 minutes on that device or browser (the app forgets it when it closes;
 a browser tab forgets it when the tab closes). **Lock** ends it sooner.
 
 **Grid charging** lets the server charge the battery from the grid in the free
-windows the Battery plan picks. It works only with a GoodWe hybrid (ET, EH, BT,
+windows the Battery plan picks. It works with a GoodWe hybrid (ET, EH, BT,
 BH or ESA) that the server reads over the home network (Settings → GoodWe:
-Home Wi-Fi), and it needs the battery size, rates with a free window and a
+Home Wi-Fi), or a Sungrow SH hybrid read over Modbus TCP (Settings → Sungrow;
+an SG string inverter has no battery). Pick the inverter in the Grid charging
+section; changing it switches control off and starts its own dry run. A Sungrow
+has no timed slot, so the server starts a forced charge and stops it at the end of
+the window, and sets the Sungrow's own maximum charge to the target in the
+meantime, so it stops there even if the server goes away; the mode and limit are
+put back afterwards. It only starts when the Sungrow is in self-consumption mode.
+Set the battery's maximum charge rate in Settings so the power can be worked out,
+and choose whether the Sungrow's charge power register is in watts (most models)
+or percent (some SH…RT models). The GoodWe notes below apply to a GoodWe.
+ and it needs the battery size, rates with a free window and a
 forecast so the plan works. While the dry run or grid charging is on, the server reads the
 inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute
 and lists them, marking the one it set itself; a slot you add, change or remove in
