@@ -336,7 +336,7 @@ Docker host needs internet access for it. The weather is in `/api/v1/live`'s
 
 The solar forecast also uses Open-Meteo. Solcast can be switched off and on in the same card (`solcastEnabled`) without removing the key; both forecasts are kept in the history either way. If you add a free Solcast account
 (Settings → Energy and money → Solcast (optional): the API key from
-toolkit.solcast.com.au and up to two rooftop site IDs), the server also needs
+toolkit.solcast.com.au and up to two rooftop site IDs; tap "Test Solcast" there to check them before you save), the server also needs
 internet access to api.solcast.com.au. It asks about every 6 hours per site, within
 the free plan's 10 requests a UTC day (the count is kept in the data volume, so
 restarts don't spend more), and the API key is stored encrypted like the other

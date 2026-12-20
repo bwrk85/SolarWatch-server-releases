@@ -6,6 +6,18 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.28 (2026-12-21)
+
+- The web Settings page now offers to send a short report when a plan can't be read from Energy Made Easy, so the problem can be fixed.
+
+- Fixed: plans from some retailers failed to load with a "404" error. The server now falls back to the Energy Made Easy feed to find them.
+
+- Amber simulation (web Settings): type the "Usage rate, 12 month avg" from your Amber quote and your region's average wholesale price is taken off to fill in the network and other charges. Amber's monthly fee is now "Membership per day", so the quoted figure can be entered as it is (an existing monthly fee is converted).
+
+- Clearer help for the Amber simulation's network and other charges: an Amber quote's all-in "Usage rate" already includes the wholesale price, so take that off (about 9 to 10 cents in NSW) before entering it.
+- Settings → Solcast now has a "Test Solcast" button (in the app and the web interface). It asks Solcast for your site with the key and site ID you typed, before you save, and tells you if the key or site ID is wrong. It uses one of the day's 10 free requests per site.
+- Solcast problems are no longer hidden. When Solcast fails, the server now waits 3 hours before trying again (each try spends one of the day's 10 free requests), and the Forecast note keeps the last problem even after the day's requests run out. When a Solcast forecast was saved earlier, the note says it is still being used until requests reset at midnight UTC.
+
 ## 0.6.27 (2026-12-21)
 
 - The app now offers the server and app updates in one pop-up with a tick box for each. The server still updates first, and the app follows once it is back and healthy. Help is updated to match.
