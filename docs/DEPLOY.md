@@ -342,7 +342,7 @@ the free plan's 10 requests a UTC day (the count is kept in the data volume, so
 restarts don't spend more), and the API key is stored encrypted like the other
 passwords. Nothing else in the stack changes: no new variables, ports or volumes.
 
-**Browse plans** (on the web Settings page: Energy and money → Compare plans → Browse plans from Energy Made Easy, and Pick my plan from Energy Made Easy under Grid purchase rates and Solar feed-in tariff) needs no account or key. The server reads the government's public energy plan data: the register of retailers from `api.cdr.gov.au`, then each retailer's own plan service (most are on `cdr.energymadeeasy.gov.au`, others on the retailer's own `public.cdr.…` address from the register), so it needs outbound HTTPS to those hosts while someone is browsing; lists are kept in memory for 10 minutes. No new variables, ports or volumes. The Android app does the same lookups from the phone.
+**Browse plans** (on the web Settings page: Energy and money → Compare plans → Browse plans from Energy Made Easy, and Pick my plan from Energy Made Easy under Grid purchase rates and Solar feed-in tariff) needs no account or key. The server reads the government's public energy plan data: the register of retailers from `api.cdr.gov.au`, then the retailer's plans from the Energy Made Easy feed at `cdr.energymadeeasy.gov.au` (which serves nearly all of them), falling back to the retailer's own `public.cdr.…` address from the register for the few it doesn't, so it needs outbound HTTPS to those hosts while someone is browsing; lists are kept in memory for 10 minutes. No new variables, ports or volumes. The Android app does the same lookups from the phone.
 
 **Amber (simulated)** in the Compare plans card (Settings → Energy and money → Compare plans → Also show Amber (simulated)) needs no account or key. The server downloads AEMO's public wholesale price file for your region (one CSV a month from `www.aemo.com.au`, kept in memory for 30 minutes), so it needs outbound HTTPS to `www.aemo.com.au` (and `aemo.com.au`, which redirects to it) only while that card is open. No new variables, ports or volumes.
 
@@ -719,7 +719,8 @@ up once:
    details are stored encrypted in the database (with `SW_SECRET_KEY`); the
    token is never sent back to the app.
 
-When the app and the server both have updates, the app updates the server
+When the app and the server both have updates, one pop-up in the app offers both,
+with a tick box for each so either can be left out. The app updates the server
 first and waits until Portainer reports the new container **healthy** (the
 health check in the compose file), then installs its own update. Once the new
 container is healthy, the server deletes old SolarWatch server images from your Docker

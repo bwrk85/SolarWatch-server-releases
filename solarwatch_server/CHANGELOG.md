@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.27 (2026-12-21)
+
+- The app now offers the server and app updates in one pop-up with a tick box for each. The server still updates first, and the app follows once it is back and healthy. Help is updated to match.
+- The Amber + smart battery column is now more careful: it only sells battery energy the evening won't need, only sells when the price beats what refilling would cost, and only charges from the grid up to what the hours ahead need after counting spare solar. In sunny weeks it should no longer cost more than the plain self-use battery.
+
 ## 0.6.26 (2026-12-21)
 
 - Amber simulation with a battery no longer counts the times you really charged from the grid or sold to it. Both Amber columns now re-run your battery from scratch (plain self-use, and following Amber's prices), so the comparison isn't skewed by how your own plan runs the battery.
