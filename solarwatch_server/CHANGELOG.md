@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.18 (2026-12-20)
+
+- New logo for the web dashboard, the home-screen icon and the Home Assistant add-on: a ring of yellow (solar) and blue (grid and battery) around a sun.
+- Fixed the web Settings page staying on "Loading…" forever.
+
 ## 0.6.17 (2026-12-20)
 
 - Grid charging now also works with a Huawei SUN2000 and LUNA2000 battery, and with a Tesla Powerwall. Both start off with their own dry run, and have not been tried on real hardware yet. For a Powerwall, sign in to Tesla again in Settings so SolarWatch may change its settings.
