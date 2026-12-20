@@ -47,7 +47,7 @@ header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 (secrets always come back masked, even with `?reveal=true`),
 `POST /api/v1/settings/check`, `POST /api/v1/settings/import-backup`,
 `GET /api/v1/goodwe/stations`, the SolarEdge and Tesla sign-in calls,
-`GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging` and
+`GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging`, the sharing calls (`GET /api/v1/share`, `POST /api/v1/share/delete`, `GET /api/v1/diagnostics/preview`, `POST /api/v1/diagnostics/send` and `POST /api/v1/diagnostics/trace`) and
 `POST /api/v1/refresh`, `GET /api/v1/history/compare`, `GET /api/v1/control`, `POST /api/v1/control` and `POST /api/v1/control/stop` (Grid charging; switching it on or changing it still needs the installer unlock), plus `POST /api/v1/connection-qr` (which also needs the
 web password again, see "Connection QR code") and the Installer section's calls
 (`/api/v1/installer` and everything under `/api/v1/migration`), which also need
@@ -315,6 +315,20 @@ each with its stack trace.
 already formatted as `yyyy-MM-dd HH:mm:ss.SSS LEVEL Tag - message` with
 secrets hidden, and adds them to `app.log` (unless the app level is `OFF`).
 Returns `{"ok": true, "appLevel": "INFO"}` so the app picks up the level.
+
+## Sharing with the developer
+
+Two switches in the settings (`shareUsage` and `shareDebug`, plus `shareHistory` to include past readings) let the person share anonymous usage readings and error reports with the SolarWatch developer. Nothing is sent while a switch is off. Readings are sent every five minutes; errors logged at `ERROR` are sent as they happen, grouped by kind. Passwords, API keys, IP addresses, host names and serial numbers are removed before anything leaves the server.
+
+`GET /api/v1/share` returns `{"usage", "history", "debug", "registered", "tracing", "tracingUntil"}`.
+
+`GET /api/v1/diagnostics/preview?minutes=30` returns `{"text": "..."}`: the last `minutes` of the server and app logs as they would be sent (scrubbed).
+
+`POST /api/v1/diagnostics/send` with `{"minutes": 30, "kind": "last-minutes"}` sends that text to the developer (`400` unless debug sharing is on; `kind` may also be `replicate`).
+
+`POST /api/v1/diagnostics/trace` with `{"on": true}` switches the server and app logs to `TRACE` for 30 minutes, and `{"on": false}` puts the earlier levels back.
+
+`POST /api/v1/share/delete` removes everything shared so far from the developer's server and forgets this server's sharing ID.
 
 ## Export and import
 

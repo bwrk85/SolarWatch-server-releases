@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.20 (2026-12-20)
+
+- New **Share with developer** section in the web Settings: switch on usage data and/or debug data (each on its own), with a note on exactly what is shared. Debug data includes error reports, a way to send the last 15, 30 or 60 minutes of logs, and "Enable, replicate and send" to capture detailed logs while you reproduce a problem. You can preview what is sent and delete what was shared.
+
 ## 0.6.19 (2026-12-20)
 
 - The web Settings page can now show and change Polling and Grid charging (it said "This needs the API key"). Changing them still needs the installer password. The dashboard's plan comparison and Grid charging status also work again.
