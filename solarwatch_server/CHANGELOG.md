@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.25 (2026-12-21)
+
+- Amber simulation can now re-run your battery: with "Re-run my battery on Amber's prices" switched on in Settings → Energy and money → Compare plans, the web Compare plans card adds an Amber + smart battery column showing what a battery that follows Amber's prices would have saved. It's a rule-based estimate.
+
 ## 0.6.24 (2026-12-20)
 
 - Try Amber without signing up: switch on "Also show Amber (simulated)" in Settings → Energy and money → Compare plans, pick your region, and the web Compare plans card adds an Amber column estimated from AEMO's free wholesale prices plus the network charges you enter. Compare plans can also show a single week ("Every week").
