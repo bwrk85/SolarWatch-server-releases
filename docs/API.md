@@ -318,7 +318,7 @@ Returns `{"ok": true, "appLevel": "INFO"}` so the app picks up the level.
 
 ## Sharing with the developer
 
-Two switches in the settings (`shareUsage` and `shareDebug`, plus `shareHistory` to include past readings) let the person share anonymous usage readings and error reports with the SolarWatch developer. Nothing is sent while a switch is off. Readings are sent every five minutes; errors logged at `ERROR` are sent as they happen, grouped by kind. Passwords, API keys, IP addresses, host names and serial numbers are removed before anything leaves the server.
+Two switches in the settings (`shareUsage` and `shareDebug`, plus `shareHistory` to include past readings) let the person share anonymous usage readings and error reports with the SolarWatch developer. Nothing is sent while a switch is off. Readings are sent every five minutes, and the forecast the server worked out (the next 72 hours of expected solar, cloud cover and temperature, the source used and its calibration, plus the daily forecast-against-actual checks) with them every few hours; errors logged at `ERROR` are sent as they happen, grouped by kind. Passwords, API keys, IP addresses, host names and serial numbers are removed before anything leaves the server.
 
 `GET /api/v1/share` returns `{"usage", "history", "debug", "registered", "tracing", "tracingUntil"}`.
 

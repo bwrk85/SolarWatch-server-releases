@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.23 (2026-12-20)
+
+- If you share usage data with the developer, it now also includes the hourly weather and solar forecast your server worked out and how close it was to what your panels made, to help build more accurate forecasts. Switch off Settings → Share with developer → Share usage data to stop it.
+
 ## 0.6.22 (2026-12-20)
 
 - Sharing past history with the developer now uploads in the background without being slowed down. Server release matching app 0.6.22. The switch is now called "Include my history".
