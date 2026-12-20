@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.26 (2026-12-21)
+
+- Amber simulation with a battery no longer counts the times you really charged from the grid or sold to it. Both Amber columns now re-run your battery from scratch (plain self-use, and following Amber's prices), so the comparison isn't skewed by how your own plan runs the battery.
+
+- Pick your own plan: "Pick my plan from Energy Made Easy" on the web Settings page, under Grid purchase rates and Solar feed-in tariff, fills in your purchase rates, feed-in tariff and daily supply charge from your retailer's published plan. You can still edit any of them before you save.
+
+- Compare plans can now fill in another plan for you: on the web Settings page, under Energy and money → Compare plans, "Browse plans from Energy Made Easy" lists a retailer's published plans (for your postcode), and picking one fills in its usage rates, time-of-use blocks, feed-in tariff and daily supply charge. Plans SolarWatch can't fully price (seasonal or weekday-only rates, demand charges) are flagged so you can check them.
+
 ## 0.6.25 (2026-12-21)
 
 - Amber simulation can now re-run your battery: with "Re-run my battery on Amber's prices" switched on in Settings → Energy and money → Compare plans, the web Compare plans card adds an Amber + smart battery column showing what a battery that follows Amber's prices would have saved. It's a rule-based estimate.

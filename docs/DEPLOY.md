@@ -342,6 +342,8 @@ the free plan's 10 requests a UTC day (the count is kept in the data volume, so
 restarts don't spend more), and the API key is stored encrypted like the other
 passwords. Nothing else in the stack changes: no new variables, ports or volumes.
 
+**Browse plans** (on the web Settings page: Energy and money → Compare plans → Browse plans from Energy Made Easy, and Pick my plan from Energy Made Easy under Grid purchase rates and Solar feed-in tariff) needs no account or key. The server reads the government's public energy plan data: the register of retailers from `api.cdr.gov.au`, then each retailer's own plan service (most are on `cdr.energymadeeasy.gov.au`, others on the retailer's own `public.cdr.…` address from the register), so it needs outbound HTTPS to those hosts while someone is browsing; lists are kept in memory for 10 minutes. No new variables, ports or volumes. The Android app does the same lookups from the phone.
+
 **Amber (simulated)** in the Compare plans card (Settings → Energy and money → Compare plans → Also show Amber (simulated)) needs no account or key. The server downloads AEMO's public wholesale price file for your region (one CSV a month from `www.aemo.com.au`, kept in memory for 30 minutes), so it needs outbound HTTPS to `www.aemo.com.au` (and `aemo.com.au`, which redirects to it) only while that card is open. No new variables, ports or volumes.
 
 ### Turn it on
