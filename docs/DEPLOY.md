@@ -465,7 +465,7 @@ meantime, so it stops there even if the server goes away; the mode and limit are
 put back afterwards. It only starts when the Sungrow is in self-consumption mode.
 Set the battery's maximum charge rate in Settings so the power can be worked out,
 and choose whether the Sungrow's charge power register is in watts (most models)
-or percent (some SH…RT models). The GoodWe notes below apply to a GoodWe.
+or percent (some SH…RT models). A Huawei SUN2000 with a LUNA2000 battery (Settings → Huawei, with the battery ticked, Modbus TCP on and allowing changes) is handled the same way, with a forcible charge to the target that the server starts and stops; it leaves the battery alone in third-party dispatch mode or when a forcible charge is already on. A Tesla Powerwall (Settings → Tesla account, signed in again so Tesla grants the permission to change Powerwall settings, with charging from the grid allowed in the Tesla app) has no timed charge, so the server raises the backup reserve to the target for the window and puts it back; if the server stops mid-charge the reserve stays raised until it starts again. The Huawei and Tesla controls have not been tried on real hardware. The GoodWe notes below apply to a GoodWe.
  and it needs the battery size, rates with a free window and a
 forecast so the plan works. While the dry run or grid charging is on, the server reads the
 inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute

@@ -48,7 +48,7 @@ In the app, **Settings → SolarWatch server → Installer → Back up server** 
 
 **Installer → Polling** (app or web interface) sets how often each source is read, for installers who want a local inverter read faster or a cloud service more gently. Every source has **Back to default**, so the usual pace never has to be remembered.
 
-**Installer → Grid charging** (app or web interface) lets the server charge a GoodWe or Sungrow SH hybrid's battery from the grid in the free windows the Battery plan picks, over your home network. It starts off, begins with a 7-day dry run that only logs, reads and lists the inverter's first four time slots and writes only to the first empty one, keeps to limits you set, and switches itself off if anything looks wrong. **Stop** is always one tap away, also on the web dashboard.
+**Installer → Grid charging** (app or web interface) lets the server charge a GoodWe, Sungrow SH or Huawei SUN2000 hybrid's battery, or a Tesla Powerwall, from the grid in the free windows the Battery plan picks, over your home network. It starts off, begins with a 7-day dry run that only logs, reads and lists the inverter's first four time slots and writes only to the first empty one, keeps to limits you set, and switches itself off if anything looks wrong. **Stop** is always one tap away, also on the web dashboard.
 
 ## Updates
 
