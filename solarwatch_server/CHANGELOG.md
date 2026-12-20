@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.29 (2026-12-21)
+
+- Amber simulation (web Settings): the "usage rate from your Amber quote" box and the time blocks are gone. Network and other charges are one plain field with a typical estimate filled in. Also fixed a stray "null" shown under some rate editors.
+- The web Settings page is easier to follow: every card folds open and closed, Energy and money lists your battery and forecast first and your rates after, Compare plans is split into Compare with another plan and Try Amber without signing up, and the Installer tools each fold.
+- Server updates now wait for Portainer to finish a slow image pull and swap the container, instead of reporting "the image hadn't changed" while the old server is still running.
+
 ## 0.6.28 (2026-12-21)
 
 - The web Settings page now offers to send a short report when a plan can't be read from Energy Made Easy, so the problem can be fixed.
