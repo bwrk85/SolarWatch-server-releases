@@ -48,7 +48,7 @@ header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 `POST /api/v1/settings/check`, `POST /api/v1/settings/import-backup`,
 `GET /api/v1/goodwe/stations`, the SolarEdge and Tesla sign-in calls,
 `GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging` and
-`POST /api/v1/refresh`, plus `POST /api/v1/connection-qr` (which also needs the
+`POST /api/v1/refresh`, `GET /api/v1/history/compare`, `GET /api/v1/control`, `POST /api/v1/control` and `POST /api/v1/control/stop` (Grid charging; switching it on or changing it still needs the installer unlock), plus `POST /api/v1/connection-qr` (which also needs the
 web password again, see "Connection QR code") and the Installer section's calls
 (`/api/v1/installer` and everything under `/api/v1/migration`), which also need
 an installer unlock (see "Installer section"). Anything else (logs, settings

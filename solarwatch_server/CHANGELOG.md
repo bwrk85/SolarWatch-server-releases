@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.19 (2026-12-20)
+
+- The web Settings page can now show and change Polling and Grid charging (it said "This needs the API key"). Changing them still needs the installer password. The dashboard's plan comparison and Grid charging status also work again.
+
 ## 0.6.18 (2026-12-20)
 
 - New logo for the web dashboard, the home-screen icon and the Home Assistant add-on: a ring of yellow (solar) and blue (grid and battery) around a sun.
