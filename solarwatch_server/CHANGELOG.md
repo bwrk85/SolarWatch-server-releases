@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.24 (2026-12-20)
+
+- Try Amber without signing up: switch on "Also show Amber (simulated)" in Settings → Energy and money → Compare plans, pick your region, and the web Compare plans card adds an Amber column estimated from AEMO's free wholesale prices plus the network charges you enter. Compare plans can also show a single week ("Every week").
+
 ## 0.6.23 (2026-12-20)
 
 - If you share usage data with the developer, it now also includes the hourly weather and solar forecast your server worked out and how close it was to what your panels made, to help build more accurate forecasts. Switch off Settings → Share with developer → Share usage data to stop it.
