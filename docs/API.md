@@ -183,6 +183,8 @@ Passwords, keys and tokens come back as `********` unless you ask with
 | `POST /api/v1/tesla/register` | Registers the saved Tesla developer app's domain with Tesla (once). Answers `{"message": ...}` with what happened. |
 | `POST /api/v1/tesla/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to Tesla. |
 | `POST /api/v1/tesla/sign-in/complete` | `{"redirect": "<the address the browser ended up on>"}` finishes the sign-in and saves the refresh token. |
+| `POST /api/v1/volvo/sign-in` | Returns `{"url": ...}` to open in a browser to sign in to Volvo (needs the saved Volvo client ID and secret). |
+| `POST /api/v1/volvo/sign-in/complete` | `{"redirect": "<the address the browser ended up on>"}` finishes the Volvo sign-in and saves the refresh token. |
 
 Changing connection settings restarts the pollers. Changing a login lifts
 that account's sign-in pause.

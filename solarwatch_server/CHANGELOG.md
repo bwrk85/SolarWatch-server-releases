@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-21)
+
+- New: Volvo cars. Under Settings → Cars → Volvo car, sign in with your own free Volvo developer application and SolarWatch shows the car's battery level, range and charging. This has not been tried on a real Volvo yet.
+- Settings (web): a Tesla car card under Cars, with the Read my Tesla car switch, so the car is where you'd look for it. The sign-in stays in the Tesla account section, shared with a Powerwall 3.
+- Settings (web): the car's charging plan (minimum charge, departure time, charger power) now has its own Car charging plan section under Cars (with the car's battery size), so it works for any car, with or without the estimate, instead of being tucked inside Energy and money. The safety margin stays with the battery as Battery plan.
+- Web dashboard: the Next days chart and its key now use the same colours as the graphs and the app (solar orange, home blue, battery green, car purple), with cyan for charge windows, gold for discharge windows and red for the margin line.
+- Next days (web dashboard): every colour on the chart is now distinct (solar amber, home purple, battery teal, car top-up blue, charge battery green, discharge battery orange, the same shades as the app), and the key is on two rows with the same wording as the app.
+
 ## 0.6.34 (2026-12-21)
 
 - Next days (web dashboard): the chart now has a full key (solar, home, battery, top-up or car, margin, and the charge and discharge windows when there are any), and the scrollbar no longer covers the daily figures under the bars.
