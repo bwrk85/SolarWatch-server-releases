@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.32 (2026-12-21)
+
+- Two more EV chargers can be read: Evnex (such as the E2, through the Evnex app's account) and the GoodWe EV charger (HCA, over your home network). Their power, plug state and session energy show with your other chargers. Both are new and haven't been tried on real chargers yet.
+
+- Solcast is now asked for the full week ahead (it only sent 2 days before), and the forecast says it comes from Solcast whenever Solcast covers at least a day. Before, it showed "Open-Meteo" unless Solcast covered half of the days shown, even while Solcast's numbers were being used for the first days.
+- The dashboard's Compare plans card now shows the plan with the best bill in green (its name and its bill). The "no solar or battery" column isn't counted, and a tie has no winner.
+- The web dashboard's Next days card is now a week chart too: the battery's predicted charge as a line, cloudy days shaded, planned top-ups and car charging as blue bands, and a bar for each day's solar and home use, with Spare and Short still listed. Scroll left to see what really happened on the last few days.
+
 ## 0.6.31 (2026-12-21)
 
 - Help now says the app update starts as soon as the new server is running, without waiting for its health check.
