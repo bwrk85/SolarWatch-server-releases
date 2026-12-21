@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.31 (2026-12-21)
+
+- Help now says the app update starts as soon as the new server is running, without waiting for its health check.
+
 ## 0.6.30 (2026-12-21)
 
 - This bill so far: the red warning now says how much grid power you've paid for today. It only shows once that's over 1 kWh, and power bought in a free window doesn't count.

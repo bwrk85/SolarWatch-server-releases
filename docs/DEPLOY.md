@@ -722,8 +722,9 @@ up once:
 
 When the app and the server both have updates, one pop-up in the app offers both,
 with a tick box for each so either can be left out. The app updates the server
-first and waits until Portainer reports the new container **healthy** (the
-health check in the compose file), then installs its own update. Once the new
+first and waits until the new container is running and answering on the new
+version (not for the health check in the compose file to finish), then installs
+its own update. Once the new
 container is healthy, the server deletes old SolarWatch server images from your Docker
 host: every untagged one that no container uses, which also clears any left by
 earlier updates. It checks this each time it starts. Turn this off in the app under
