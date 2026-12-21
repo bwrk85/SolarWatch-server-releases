@@ -50,6 +50,8 @@ In the app, **Settings → SolarWatch server → Installer → Back up server** 
 
 **Installer → Grid charging** (app or web interface) lets the server charge a GoodWe, Sungrow SH or Huawei SUN2000 hybrid's battery, or a Tesla Powerwall, from the grid in the free windows the Battery plan picks, over your home network. It starts off, begins with a 7-day dry run that only logs, reads and lists the inverter's first four time slots and writes only to the first empty one, keeps to limits you set, and switches itself off if anything looks wrong. **Stop** is always one tap away, also on the web dashboard.
 
+**Installer → Car charging** (app or web interface) lets the server tell a myenergi Zappi, or an OCPP 1.6J charger connected to the server, when to charge, following the car plan: full speed in a free window or at the cheapest paid hours to reach the car's minimum by departure, and spare solar only otherwise. It starts off, begins with a 7-day dry run that only logs, and Stop puts the charger back. It is new and hasn't been tried on real chargers.
+
 ## Updates
 
 New versions are listed under [Releases](../../releases). Once the server is set up, the app's **Settings → App updates** can update it for you through Portainer, and it adds anything new that a version needs in the stack. You can also redeploy the stack in Portainer with **Re-pull image** switched on.

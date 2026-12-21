@@ -127,6 +127,8 @@ Portainer stack, so the app hides them when its server is this add-on.
 
 ## EV chargers over OCPP
 
+With **Settings > Installer > Car charging** switched on, the server can also pause and resume an OCPP charger (a charging limit of 0 A) following the car plan. It starts off and begins with a 7-day dry run.
+
 Chargers that speak OCPP 1.6J connect to port 9000, which is off by default.
 Set a port for **9000/tcp** under **Network** on the Configuration tab, then
 point the charger at `ws://<Home Assistant's address>:<that port>/ocpp`.

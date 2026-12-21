@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.33 (2026-12-21)
+
+- Next days and Battery plan: the server now also reads a Huawei LUNA2000's time-of-use periods and a Sungrow SH's forced-charging periods (new, not yet checked on real hardware), about every five minutes and read-only, and the plan counts them like a GoodWe's. Anything that doesn't look right is ignored.
+- Next days and Battery plan: charge and discharge windows already set on a GoodWe (such as a nightly TOU discharge in SEMS+) are shown as green and orange bands on the battery graph, past days included, and the battery line, runway and top-up advice now count them. The server reads them about every five minutes and never changes them.
+- Next days (web dashboard): the solar and home-use bars are back under each day's figures in the list, on one scale so days compare by eye, alongside the week chart.
+- New: Car charging control (Installer → Car charging, also in the app). The server can tell a myenergi Zappi or an OCPP charger when to charge, following the car plan: full speed in a free window or at the cheapest paid hours to reach the car's minimum by departure, and spare solar only otherwise. It starts off, begins with a 7-day dry run that only logs, and Stop puts the charger back. It hasn't been tried on real chargers yet.
+
 ## 0.6.32 (2026-12-21)
 
 - Two more EV chargers can be read: Evnex (such as the E2, through the Evnex app's account) and the GoodWe EV charger (HCA, over your home network). Their power, plug state and session energy show with your other chargers. Both are new and haven't been tried on real chargers yet.

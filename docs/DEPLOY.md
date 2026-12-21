@@ -587,9 +587,15 @@ off).
 3. In the app, switch on **Other chargers with OCPP** and save. The log shows
    `Charger <id> connected` when the charger reaches the server.
 
-The server accepts every charger and RFID tag and only watches: it asks the
-charger for meter values every 10 seconds, and never starts or stops
-charging.
+The server accepts every charger and RFID tag and asks the charger for meter
+values every 10 seconds. On its own it only watches. If you switch on **Car
+charging** (Settings > Installer, behind the installer password, with a 7-day
+dry run first) and choose the OCPP charger, it also sends the charger a
+charging limit of 0 A to pause it and clears that limit to resume, following
+the car plan. Not every charger honours charging limits; if one refuses, the
+control switches itself off. A Zappi needs no extra port: its mode is set
+through the myenergi cloud with the hub serial number and API key already in
+Settings. Car charging control sends nothing to any other service.
 
 ## Home Assistant add-on
 
