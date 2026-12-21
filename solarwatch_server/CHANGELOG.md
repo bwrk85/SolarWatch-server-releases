@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.34 (2026-12-21)
+
+- Next days (web dashboard): the chart now has a full key (solar, home, battery, top-up or car, margin, and the charge and discharge windows when there are any), and the scrollbar no longer covers the daily figures under the bars.
+
 ## 0.6.33 (2026-12-21)
 
 - Next days and Battery plan: the server now also reads a Huawei LUNA2000's time-of-use periods and a Sungrow SH's forced-charging periods (new, not yet checked on real hardware), about every five minutes and read-only, and the plan counts them like a GoodWe's. Anything that doesn't look right is ignored.
