@@ -303,7 +303,7 @@ like `ghcr.io/bwrk85/solarwatch-server`). It does this sweep on every start, not
 only after an update, so images left by earlier updates go too. Images that still
 have a tag, come from another repository, or are used by any container (even a
 stopped one) are left alone. `cleanup` reports the result after an update. Turn it off with
-`PUT /api/v1/update/cleanup` (in the app: Settings → App updates → SolarWatch server → Remove old server images). The server finds its own container by its
+`PUT /api/v1/update/cleanup` (in the app: Settings → App → App updates → SolarWatch server → Remove old server images). The server finds its own container by its
 ID (the container's hostname) or else by the name `solarwatch-server`.
 
 ## Logs

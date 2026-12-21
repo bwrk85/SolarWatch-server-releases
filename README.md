@@ -40,7 +40,7 @@ then install **SolarWatch server**. Its Documentation tab walks you through the 
 
 ## Moving to a new server
 
-In the app, **Settings → SolarWatch server → Installer → Back up server** (or the web interface's **Settings → Installer**, both unlocked with the installer password, `SW_INSTALLER_PASSWORD`) saves everything the server has (history, settings and stored passwords) in one encrypted file, on your phone or on a Windows or NAS file share. Set up the new server (another Portainer stack or the Home Assistant add-on), give it an installer password too, connect the app to it, and tap **Restore server**. See [docs/DEPLOY.md](docs/DEPLOY.md#moving-to-a-new-server).
+In the app, **Settings → Installer → Back up server** (or the web interface's **Settings → Installer**, both unlocked with the installer password, `SW_INSTALLER_PASSWORD`) saves everything the server has (history, settings and stored passwords) in one encrypted file, on your phone or on a Windows or NAS file share. Set up the new server (another Portainer stack or the Home Assistant add-on), give it an installer password too, connect the app to it, and tap **Restore server**. See [docs/DEPLOY.md](docs/DEPLOY.md#moving-to-a-new-server).
 
 ## Scheduled backups
 
@@ -54,7 +54,7 @@ In the app, **Settings → SolarWatch server → Installer → Back up server** 
 
 ## Updates
 
-New versions are listed under [Releases](../../releases). Once the server is set up, the app's **Settings → App updates** can update it for you through Portainer, and it adds anything new that a version needs in the stack. You can also redeploy the stack in Portainer with **Re-pull image** switched on.
+New versions are listed under [Releases](../../releases). Once the server is set up, the app's **Settings → App → App updates** can update it for you through Portainer, and it adds anything new that a version needs in the stack. You can also redeploy the stack in Portainer with **Re-pull image** switched on.
 
 ## Files here
 

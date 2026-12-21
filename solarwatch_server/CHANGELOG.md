@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.3 (2026-12-22)
+
+- The Car charging plan settings are clearer: Every day (daily minimum charge and leave-by time), One-off trip (trip day and charge needed on that day) and Charger now each have a small heading.
+- The car trip day in the web Settings now opens a calendar to pick the date, like the billing dates already do. The calendar shows dates in your browser's own format. The app's new Date format setting (Settings → App → Appearance) is for the phone only.
+
 ## 0.7.2 (2026-12-21)
 
 - The web dashboard's Next days card now shows each day's solar figure as a likely range (for example "24 kWh (19–30)"), drawn as a line through the solar bar, and Trends has a new Solar forecast versus actual chart for the 3 days, week and month views. The server keeps 40 days of forecast checks (it was 21).
