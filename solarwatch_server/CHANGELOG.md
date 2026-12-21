@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.2 (2026-12-21)
+
+- The web dashboard's Next days card now shows each day's solar figure as a likely range (for example "24 kWh (19–30)"), drawn as a line through the solar bar, and Trends has a new Solar forecast versus actual chart for the 3 days, week and month views. The server keeps 40 days of forecast checks (it was 21).
+- New action notifications: the server now lists what its battery and car charging control does (starts, changes or stops a charge, backs off, hits a problem). The app turns each into a phone notification, and the web dashboard into a browser notification while it's open. Choose the kinds (Battery charging, Car charger, Problems, Dry run) in the app under Settings → App → Alerts → Actions, or on the web Settings page under Notifications.
+
 ## 0.7.1 (2026-12-21)
 
 - Going away? Set a trip day and the charge you need when you leave under Settings → Cars → Car charging plan (also on the web Settings page). The plan looks at the weather for the next 7 days and charges the car early, on sunny days or in your free window, so it is ready even if the weather turns poor.
