@@ -14,6 +14,9 @@ configuration:
   log_level:
     name: Log level
     description: How much the server logs until a level is chosen in the app.
+  log_dir:
+    name: Log folder
+    description: Optional. Where the log files are saved. Blank keeps them inside the add-on (/data/logs). To read them from the Samba share or other add-ons, use a folder under /share, such as /share/solarwatch-logs.
 network:
   8080/tcp: The SolarWatch app connects here.
   9000/tcp: EV chargers that speak OCPP 1.6J. Set a port to turn it on.

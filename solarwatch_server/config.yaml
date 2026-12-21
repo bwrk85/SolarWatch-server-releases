@@ -2,7 +2,7 @@
 # image as the Docker stack. The Build image workflow sets version to each
 # release when it publishes this folder to SolarWatch-server-releases.
 name: SolarWatch server
-version: "0.6.29"
+version: "0.6.30"
 slug: solarwatch_server
 description: Polls your solar, battery and EV charger around the clock for the SolarWatch app, with sensors for Home Assistant's Energy dashboard
 url: https://github.com/bwrk85/SolarWatch-server-releases
@@ -40,15 +40,21 @@ backup_exclude:
   # Scheduled backups kept in the data folder are copies of what's backed up anyway.
   - "server-backups/*"
   - ".scheduled-backup.part"
+# /share is Home Assistant's shared folder (reachable from the Samba and SSH
+# add-ons); the logs can go there by setting the Log folder option.
+map:
+  - share:rw
 options:
   api_key: ""
   secret_key: ""
   web_password: ""
   installer_password: ""
   log_level: INFO
+  log_dir: ""
 schema:
   api_key: password
   secret_key: password
   web_password: password?
   installer_password: password?
   log_level: list(ERROR|WARN|INFO|DEBUG|TRACE)
+  log_dir: str?

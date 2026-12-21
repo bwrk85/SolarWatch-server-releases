@@ -35,6 +35,13 @@
       "stackEnv": {
         "SW_CF_ACCESS_WEB": "true"
       }
+    },
+    {
+      "since": "0.6.30",
+      "why": "Lets you save the logs somewhere other than /data/logs, such as a file share, by setting SW_LOG_DIR and mounting the share. Left alone, the logs stay in /data/logs.",
+      "environment": {
+        "SW_LOG_DIR": "${SW_LOG_DIR:-/data/logs}"
+      }
     }
   ]
 }

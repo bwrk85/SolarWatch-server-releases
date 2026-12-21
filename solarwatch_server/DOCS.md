@@ -32,6 +32,10 @@ Apps > Install app**.
      section in the app and the dashboard, where server backups, restores,
      moving to a new machine and resetting the server live. Leave it blank to
      keep those off; you can add it here later.
+   - **Log folder** (optional): where the log files are saved. Leave it blank to
+     keep them inside the add-on. To read them from another computer through the
+     Samba share add-on, use a folder under `/share`, such as
+     `/share/solarwatch-logs`.
    Press **Save**.
 5. On the **Info** tab, turn on **Show in sidebar** and press **Start**. The
    **Log** tab should say `SolarWatch server ... on port 8080` and

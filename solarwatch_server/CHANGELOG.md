@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.6.30 (2026-12-21)
+
+- This bill so far: the red warning now says how much grid power you've paid for today. It only shows once that's over 1 kWh, and power bought in a free window doesn't count.
+- Logs can be saved somewhere else, such as a file share: set `SW_LOG_DIR` (Home Assistant add-on: the new **Log folder** option, for example `/share/solarwatch-logs`). They stay in `/data/logs` unless you change it.
+- Compare plans (web dashboard): the other plan's column is now named after its retailer instead of just "Other plan".
+- Compare plans (web dashboard): choose how long a stretch to compare: your billing period (the default), a day, 3 days, a week, a month, a quarter or a year.
+
 ## 0.6.29 (2026-12-21)
 
 - Amber simulation (web Settings): the "usage rate from your Amber quote" box and the time blocks are gone. Network and other charges are one plain field with a typical estimate filled in. Also fixed a stray "null" shown under some rate editors.
@@ -35,7 +42,7 @@ number. Keep entries short and written for the person running the server.
 
 - Pick your own plan: "Pick my plan from Energy Made Easy" on the web Settings page, under Grid purchase rates and Solar feed-in tariff, fills in your purchase rates, feed-in tariff and daily supply charge from your retailer's published plan. You can still edit any of them before you save.
 
-- Compare plans can now fill in another plan for you: on the web Settings page, under Energy and money → Compare plans, "Browse plans from Energy Made Easy" lists a retailer's published plans (for your postcode), and picking one fills in its usage rates, time-of-use blocks, feed-in tariff and daily supply charge. Plans SolarWatch can't fully price (seasonal or weekday-only rates, demand charges) are flagged so you can check them.
+- Compare plans can now fill in another plan for you: on the web Settings page, under Energy and money → Compare plans, "Browse plans from Energy Made Easy" lists a retailer's published plans (for your postcode), and picking one fills in its usage rates, time-of-use blocks, feed-in tariff and daily supply charge. Plans SolarWatch can't fully price (seasonal or weekday-only rates, demand charges) are flagged so you can check them. The dashboard's Compare plans card then names that column after the retailer (like "COVAU plan") instead of "Other plan".
 
 ## 0.6.25 (2026-12-21)
 

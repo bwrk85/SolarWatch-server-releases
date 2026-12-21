@@ -187,6 +187,7 @@ In Portainer: **Stacks > Add stack**.
    | `TZ` | your time zone, for example `Australia/Sydney` (`UTC` if left out) |
    | `PUID` / `PGID` | optional, from step 2 |
    | `SW_LOG_LEVEL` | optional: `ERROR`, `WARN`, `INFO` (default), `DEBUG` or `TRACE`; see [Logs](#logs) |
+   | `SW_LOG_DIR` | optional: where the logs are saved (default `/data/logs`); see [Keeping logs somewhere else](#keeping-logs-somewhere-else) |
 
 4. **Deploy the stack.** Open the container's logs: you should see
    `SolarWatch server x.y.z on port 8080` and `Starting pollers: nothing set up yet`.
@@ -820,6 +821,35 @@ Each log rolls over daily and at 10 MB, older files are gzipped
 the logs can't fill the volume. The server's log also still goes to the
 container's own log in Portainer.
 
+### Keeping logs somewhere else
+
+By default the logs are in `logs/` in the data folder (`/data/logs` inside the
+container). To keep them somewhere you can reach more easily, such as a network
+file share, set `SW_LOG_DIR` to a folder **inside the container** and mount the
+place you want it to appear:
+
+1. Add a volume to the stack, for example `- /mnt/nas/solarwatch-logs:/logs`
+   (the left side is the folder or mounted share on the machine running
+   Docker; the right side is where the container sees it). The share must
+   already be mounted on that machine.
+2. Add the environment variable `SW_LOG_DIR` with the value `/logs`.
+3. Redeploy. The server's start-up line and **Settings > SolarWatch server >
+   Logs** show the folder in use.
+
+The folder is created if it doesn't exist, and the server's user (`PUID`/`PGID`)
+must be able to write to it. If a share doesn't allow changing owners, set its
+permissions on the share itself (for an SMB/CIFS mount, add
+`uid=1000,gid=1000` to the mount options). If the folder can't be written, the
+server still runs and logs to the console only; the line `Logs go to the
+console only, not files` says so. Logs already written in `logs/` in the data
+folder are not moved; copy them across if you want them.
+
+**Home Assistant add-on:** set **Log folder** on the add-on's Configuration
+tab to a folder under `/share`, such as `/share/solarwatch-logs`. Home
+Assistant's shared folder is visible from the Samba share and SSH add-ons, so
+you can read the logs from another computer. Leave it blank to keep them inside
+the add-on.
+
 ## Backups
 
 To move to another machine (or keep a copy away from this one), use a
@@ -947,7 +977,7 @@ between Home Assistant and Portainer.
 | --- | --- |
 | Container stops at once, log says `SW_API_KEY is not set` (or `SW_SECRET_KEY`) | Add the variable to the stack and redeploy. The log line includes a value you can use. |
 | Log says `SW_SECRET_KEY has changed since this data volume was set up` | Put the original key back. If it's lost, stop the stack, move `solarwatch.db` aside, start again and re-import your settings and history from an export. |
-| Log says `Logs go to the console only, not files` | The container can't write `logs/` in the data folder. Fix `PUID`/`PGID` (step 2). |
+| Log says `Logs go to the console only, not files` | The container can't write the log folder (`logs/` in the data folder, or `SW_LOG_DIR`). Fix `PUID`/`PGID` (step 2), or the permissions on the share you mounted. |
 | `permission denied` on `/data` | Set `PUID`/`PGID` to the owner of the folder (step 2) and redeploy. |
 | Portainer can't pull the image (`unauthorized` or `denied`) | Check the image line reads `ghcr.io/bwrk85/solarwatch-server:latest`, all in lower case. If you added a ghcr.io registry in Portainer with an expired token, remove it: the image needs no login. |
 | Container shows **unhealthy** | Open its logs. Check the stack still has the health check above (pointing at `127.0.0.1:8080`, using `curl`). If the log shows the server running, test from your Docker host with `curl http://localhost:8787/health`. |

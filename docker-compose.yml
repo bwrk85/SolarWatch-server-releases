@@ -48,6 +48,10 @@ services:
       # Optional: how much the server logs (ERROR, WARN, INFO, DEBUG or TRACE) until
       # a level is chosen in the app. Logs go to logs/ in the data folder.
       SW_LOG_LEVEL: ${SW_LOG_LEVEL:-INFO}
+      # Optional: where the log files are saved, inside the container. To keep them on
+      # a file share, mount it as a volume (for example - /mnt/nas/solarwatch-logs:/logs
+      # under volumes) and set this to /logs. See docs/DEPLOY.md, "Keeping logs somewhere else".
+      SW_LOG_DIR: ${SW_LOG_DIR:-/data/logs}
       # Optional: an MQTT broker for Home Assistant sensors. Usually you just enter
       # the broker in the app (Settings > SolarWatch server > Home Assistant (MQTT));
       # these are only used when the app leaves it blank. See docs/DEPLOY.md.
