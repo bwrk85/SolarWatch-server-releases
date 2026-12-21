@@ -470,7 +470,26 @@ meantime, so it stops there even if the server goes away; the mode and limit are
 put back afterwards. It only starts when the Sungrow is in self-consumption mode.
 Set the battery's maximum charge rate in Settings so the power can be worked out,
 and choose whether the Sungrow's charge power register is in watts (most models)
-or percent (some SH…RT models). A Huawei SUN2000 with a LUNA2000 battery (Settings → Huawei, with the battery ticked, Modbus TCP on and allowing changes) is handled the same way, with a forcible charge to the target that the server starts and stops; it leaves the battery alone in third-party dispatch mode or when a forcible charge is already on. A Tesla Powerwall (Settings → Tesla account, signed in again so Tesla grants the permission to change Powerwall settings, with charging from the grid allowed in the Tesla app) has no timed charge, so the server raises the backup reserve to the target for the window and puts it back; if the server stops mid-charge the reserve stays raised until it starts again. The Huawei and Tesla controls have not been tried on real hardware. The GoodWe notes below apply to a GoodWe.
+or percent (some SH…RT models). A Huawei SUN2000 with a LUNA2000 battery (Settings → Huawei, with the battery ticked, Modbus TCP on and allowing changes) is handled the same way, with a forcible charge to the target that the server starts and stops; it leaves the battery alone in third-party dispatch mode or when a forcible charge is already on. A Tesla Powerwall (Settings → Tesla account, signed in again so Tesla grants the permission to change Powerwall settings, with charging from the grid allowed in the Tesla app) has no timed charge, so the server raises the backup reserve to the target for the window and puts it back; if the server stops mid-charge the reserve stays raised until it starts again. The Huawei and Tesla controls have not been tried on real hardware.
+
+Seven more are **experimental**: none has been tried on real hardware, so run the
+dry run and watch the first charge. All of them put the settings they changed back
+at the end of the window or when the battery reaches the target.
+
+| Battery | What it uses | Before you switch it on | If the server stops mid-charge |
+|---|---|---|---|
+| Alpha ESS | AlphaCloud: one of the two grid charging periods | Developer ID, secret and serial in Settings | The period repeats daily in the same window until the server restores it |
+| Deye / Sunsynk | Solarman logger: the window is laid over the six Time of Use slots | Time of Use on for every day; two neighbouring slots the same | The slot repeats daily until restored |
+| Fronius GEN24 | Modbus TCP, SunSpec storage model | Modbus TCP and control over Modbus on; grid charging of the battery allowed; battery ticked in Settings | The inverter's revert timer drops it if the firmware has one; otherwise it stays until restored |
+| FoxESS | FoxESS Cloud: one of the two force charge periods | FoxESS API key in Settings; Mode Scheduler off | The period repeats daily until restored |
+| Sigenergy | Modbus TCP remote EMS, command charging | Modbus TCP with remote control allowed | Stays on; it stops at the charge cut-off level where the firmware has one |
+| SMA Sunny Boy Storage (not Sunny Island) | Modbus TCP battery controls, rewritten every minute (they can't be read back) | Modbus TCP on; "SMA battery inverter" ticked; no other energy manager | The inverter takes the battery back by itself |
+| SolarEdge StorEdge | Modbus TCP remote control | Modbus TCP on | The command times out and the inverter returns to its default mode |
+
+The Alpha ESS, FoxESS and Deye / Sunsynk periods repeat daily, so a server that
+stays off would leave the battery charging at that time every day, even when it
+isn't free. Fronius, Sigenergy, SMA and SolarEdge need the battery's maximum charge rate set in
+Settings. The GoodWe notes below apply to a GoodWe.
  and it needs the battery size, rates with a free window and a
 forecast so the plan works. While the dry run or grid charging is on, the server reads the
 inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute
@@ -597,7 +616,7 @@ control switches itself off. A Zappi needs no extra port: its mode is set
 through the myenergi cloud with the hub serial number and API key already in
 Settings. An Easee, Wallbox or Evnex charger needs no extra port either: it is paused
 and resumed through its maker's cloud with the account already in Settings.
-Car charging control sends nothing to any other service.
+A Sigen or GoodWe EV charger is paused and resumed over Modbus TCP, and a Wattpilot over its local WebSocket, on the same ports used to read them (GoodWe and Wattpilot control is experimental); an Ohme is controlled through its cloud (experimental). Car charging control sends nothing to any other service, except for a Tesla car: its start and stop commands go through Tesla's Fleet API, signed with the private key you pasted into Settings (held like the other secrets). The car's location is asked for to check it is at home and is kept in memory only.
 
 ## Home Assistant add-on
 
@@ -1011,6 +1030,7 @@ between Home Assistant and Portainer.
 | Huawei doesn't answer | Modbus TCP must be switched on in FusionSolar (SDongle → Modbus TCP → Enable (unrestricted)). The SDongle allows only one Modbus client, so read it from the server or the phone, not both. |
 | SMA doesn't answer | Modbus TCP must be switched on in the inverter's web page (Device parameters → External communication → Modbus → TCP server), and the device address is 3 unless changed. |
 | Alpha ESS refuses the key | The developer ID and secret come from open.alphaess.com, and the system has to be added there with its serial and check code. AlphaCloud allows one call every 10 seconds per system. |
+| Tesla car charging does nothing | Choose Tesla car under Installer → Car charging and read its log. It needs the private key pasted under Settings → Tesla account, a fresh Tesla sign-in (for the charging and location permissions), the key added to the car at `https://tesla.com/_ak/<domain>`, a saved home location, and the car plugged in within 200 m of it. |
 | Tesla Fleet API says the app isn't registered | Tesla fetches `https://<domain>/.well-known/appspecific/com.tesla.3p.public-key.pem` when you tap Register with Tesla. The server serves the key pasted in Settings there without the API key; with Cloudflare Access, add a Bypass policy for that path. |
 | Fronius doesn't answer | Your Docker host must reach the inverter on HTTP port 80 (test with `curl http://<ip>/solar_api/v1/GetPowerFlowRealtimeData.fcgi` from the Docker host). On a GEN24, switch on Solar API in its web page under Communication. |
 | GoodWe on the home network doesn't answer | Your Docker host must reach the inverter's dongle on UDP port 8899 (or TCP 502 if you chose Modbus TCP). Docker's default bridge network is fine for this. Newer Wi-Fi/LAN Kit 2.0 dongles and ESA inverters often only answer Modbus TCP, and it must be switched on first in the SolarGo app (connect over Bluetooth, then the communication settings). `Connected to …, but it sent no Modbus answer` means the network is fine and Modbus TCP is off, or another app holds the connection. Check the inverter type matches the model. See [Checking the server can reach a device](#checking-the-server-can-reach-a-device). |

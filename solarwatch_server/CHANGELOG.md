@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.4 (2026-12-22)
+
+- Car charging can now start and stop a Tesla car itself (Settings → Tesla account: add your private key, sign in again and add the key to the car; then Installer → Car charging → Tesla car). It only acts while the car is plugged in at home, and hasn't been tried on a real car yet.
+- Fixed the car plan never seeing the car's charge level, so the Car line in the plan, car charging control and the Home Assistant car battery sensor now work from it.
+- Grid charging now also works, as experimental support, with Alpha ESS, Deye / Sunsynk, Fronius, FoxESS, Sigenergy, SMA and SolarEdge batteries. These haven't been tried on real hardware, so run the dry run first and watch the first charge. Choose the battery under Settings → Installer → Grid charging.
+- Car charging control now also pauses and resumes Sigen AC and DC chargers, and, as experimental features, Ohme, Fronius Wattpilot and GoodWe EV chargers. None has been tried on a real charger.
+
 ## 0.7.3 (2026-12-22)
 
 - The Car charging plan settings are clearer: Every day (daily minimum charge and leave-by time), One-off trip (trip day and charge needed on that day) and Charger now each have a small heading.
