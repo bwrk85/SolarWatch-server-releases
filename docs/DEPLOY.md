@@ -595,7 +595,9 @@ charging limit of 0 A to pause it and clears that limit to resume, following
 the car plan. Not every charger honours charging limits; if one refuses, the
 control switches itself off. A Zappi needs no extra port: its mode is set
 through the myenergi cloud with the hub serial number and API key already in
-Settings. Car charging control sends nothing to any other service.
+Settings. An Easee, Wallbox or Evnex charger needs no extra port either: it is paused
+and resumed through its maker's cloud with the account already in Settings.
+Car charging control sends nothing to any other service.
 
 ## Home Assistant add-on
 

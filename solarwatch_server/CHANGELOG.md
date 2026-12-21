@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.1 (2026-12-21)
+
+- Going away? Set a trip day and the charge you need when you leave under Settings → Cars → Car charging plan (also on the web Settings page). The plan looks at the weather for the next 7 days and charges the car early, on sunny days or in your free window, so it is ready even if the weather turns poor.
+- New alerts when your free window's daily allowance is nearly used or has run out, so you aren't charged unexpectedly. The plan and the car charging control count what has been used already, and the car stops before the allowance is gone unless carrying on at the over-allowance rate is the cheapest way to charge it.
+- Battery plan: when your free window has a daily allowance, the car and the battery now share it, car minimum first, instead of the battery's top-up ignoring the limit. The plan shows the paid imports if the car takes most of it.
+- Car charging control can now also drive an Evnex charger. It is experimental: Evnex has no public API, so it may stop working if Evnex changes things, and it has not been tried on a real charger.
+- Car charging control now also works with an Easee or a Wallbox charger, as well as a Zappi or an OCPP charger. SolarWatch pauses and resumes the charger to follow the car plan. Choose it under Installer → Car charging. This has not been tried on a real charger yet.
+
 ## 0.7.0 (2026-12-21)
 
 - New: Volvo cars. Under Settings → Cars → Volvo car, sign in with your own free Volvo developer application and SolarWatch shows the car's battery level, range and charging. This has not been tried on a real Volvo yet.
