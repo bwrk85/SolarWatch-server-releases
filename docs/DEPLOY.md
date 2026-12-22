@@ -589,6 +589,19 @@ the returned URL in a browser, approve, then send the address the browser
 ends up on (it won't load; copy it from the address bar) to
 `POST /api/v1/solaredge/sign-in/complete` as `{"redirect": "..."}`.
 
+## AirTouch 5 air conditioner (optional)
+
+In **Settings → Air conditioning → AirTouch 5**, switch it on and enter the console's IP address (give it a fixed
+address in your router). The server connects to it on TCP port 9005 once a minute, reads it and hangs up. The
+container only needs to reach your home network, so no new ports, volumes or variables. It only reads the
+air conditioner unless **Installer → Air conditioner** is switched on, which needs `SW_INSTALLER_PASSWORD`. The console
+has no timer of its own: stopping the container puts a moved set temperature back, but if the machine loses power or
+the network while one is moved, set it on the console yourself.
+
+The history stays in the server's database, and what is learned from it is worked out from there. If a meter or smart
+plug measures the air conditioner's own power, add it as a sensor under Home Assistant (MQTT) and enter its name in
+**Power sensor for the air conditioner**.
+
 ## EV chargers with OCPP (optional)
 
 Chargers that speak OCPP 1.6J can report to the server instead of (or as

@@ -6,6 +6,13 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.6 (2026-12-22)
+
+- Air conditioning: the server can now read a Polyaire AirTouch 5 every minute and keep its history. A new dashboard card shows each air conditioner and zone, with rooms outside your comfortable range marked. Set it up under Settings → Air conditioning. It only reads, unless you switch on the control below.
+- The air conditioning card now shows what SolarWatch has learned about your air conditioner and rooms, offers a guided test run to measure its power, and suggests set temperatures when power is free or the battery would run short. The battery plan also forecasts the air conditioner separately once it knows enough.
+- New, off by default: the server can move your AirTouch 5's set temperature, by up to 2° inside your comfortable range, to use free power and spare solar or to save the battery. Set it up under Settings → Installer → Air conditioner after a test run, a 7-day dry run and a supervised test. It hasn't been tried on a real AirTouch yet.
+- Selling now also works with a Sungrow SH hybrid (experimental, not tried on real hardware). The server stops any sale when it shuts down or restarts.
+
 ## 0.7.5 (2026-12-22)
 
 - New Selling control under Installer: sells from a GoodWe's battery in your high feed-in windows. It starts off, has a dry run and a supervised test before it can be switched on, and asks before switching off any time slot you set yourself.
