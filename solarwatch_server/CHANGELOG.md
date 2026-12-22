@@ -6,6 +6,16 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.5 (2026-12-22)
+
+- New Selling control under Installer: sells from a GoodWe's battery in your high feed-in windows. It starts off, has a dry run and a supervised test before it can be switched on, and asks before switching off any time slot you set yourself.
+
+- New Grid connection card under Settings → Energy and money: single or three phase (filled in from your devices where they say), your electricity network and your export limit, with that network's usual limit suggested. The export limit moved there from Battery and solar panels.
+- The Battery plan (dashboard and app) now says how much you could sell from your battery in your high feed-in windows, what it would earn and how much to refill in your free window, using your own tariffs, forecast, home use and car plan. It's advice only; nothing is discharged for you.
+- Solar feed-in tariff windows can now have a daily limit (kWh) and an over-limit rate, in Settings in the web interface too.
+- New optional settings under Battery and solar panels: Fastest discharge (kW) and Grid export limit (kW).
+- Fixed the Battery plan ignoring a discharge time set on a GoodWe that has no battery level of its own.
+
 ## 0.7.4 (2026-12-22)
 
 - Car charging can now start and stop a Tesla car itself (Settings → Tesla account: add your private key, sign in again and add the key to the car; then Installer → Car charging → Tesla car). It only acts while the car is plugged in at home, and hasn't been tried on a real car yet.
