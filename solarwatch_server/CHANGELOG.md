@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.7 (2026-12-23)
+
+- A brief inverter or battery dropout (such as a nightly restart) no longer sends a "Problems" notification. You're still told if it lasts 10 minutes, or straight away if a charge or sale is on. The control log notes when it went quiet and when it came back.
+
 ## 0.7.6 (2026-12-22)
 
 - Air conditioning: the server can now read a Polyaire AirTouch 5 every minute and keep its history. A new dashboard card shows each air conditioner and zone, with rooms outside your comfortable range marked. Set it up under Settings → Air conditioning. It only reads, unless you switch on the control below.
