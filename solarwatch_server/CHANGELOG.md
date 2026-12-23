@@ -6,6 +6,16 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.8 (2026-12-23)
+
+- House view: the Buying/Selling and Battery cards now show the kWh bought, sold, charged or discharged so far today.
+- Spare solar for the car: with a Zappi in Eco+, SolarWatch can pause home battery charging (GoodWe, Sungrow, Huawei, SolarEdge, Fronius and Deye / Sunsynk) so the car gets the spare solar, charging the car to its minimum or trip level first, then the battery to full, then the car again from excess solar (but not during a discharge). Off until you run its test and switch it on, under Installer → Spare solar for the car. Other batteries can't be paused, but the car still waits for them to be full.
+- New switch, off to start with: Settings → Sunrise and sunset → Skip inverter cloud checks overnight. Between last light and first light, inverter cloud services without a battery aren't asked, which saves SolarEdge's monthly requests. SolarEdge's status now shows how many requests are left.
+- Open SolarEdge alerts now show in red on the dashboard and in the app (cloud sign-in needed).
+- Gaps in history are now also filled from SolarEdge's official history, using only requests you have to spare.
+- Dry runs now say when to stop: a warning 5 minutes before a charge, sale, fast car charge or free-window air conditioner change is due to end, and another straight away if it ends early. A dry run grid charge is also no longer logged again every minute while its window is on.
+- The battery plan is now worked out again within seconds of a new car charge level or setting, and the web dashboard shows it within half a minute.
+
 ## 0.7.7 (2026-12-23)
 
 - A brief inverter or battery dropout (such as a nightly restart) no longer sends a "Problems" notification. You're still told if it lasts 10 minutes, or straight away if a charge or sale is on. The control log notes when it went quiet and when it came back.
