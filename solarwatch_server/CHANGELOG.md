@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.9 (2026-12-23)
+
+- Help now covers the Android app's new Edit settings on a computer option. Nothing changes on the server or its web interface.
+- Experimental: with an OCPP charger, car charging control can follow spare solar by changing the charging amps, in the same order as a Zappi (car to its level, then the battery to full, then the car from excess). Switch on Follow spare solar under Installer → Car charging. Needs a SolarWatch server; update the server for this.
+
 ## 0.7.8 (2026-12-23)
 
 - House view: the Buying/Selling and Battery cards now show the kWh bought, sold, charged or discharged so far today.
