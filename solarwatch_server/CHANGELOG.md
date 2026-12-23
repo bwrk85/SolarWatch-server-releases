@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.12 (2026-12-23)
+
+- Help for editing the Android app's settings on a computer now gives the address to use: https://configbridge.bwrk85.com.
+
 ## 0.7.11 (2026-12-23)
 
 - Server release to accommodate app updates.
