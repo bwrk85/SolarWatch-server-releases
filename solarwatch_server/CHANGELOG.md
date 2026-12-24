@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.13 (2026-12-24)
+
+- The Next days card, on the web dashboard and in the app, now shows "What was forecast today" under "Rest of today": yesterday evening's forecast for the whole day, so you can see how today is going against it.
+- Help for editing the Android app's settings on a computer now says the page is laid out like the app's Settings.
+
 ## 0.7.12 (2026-12-23)
 
 - Help for editing the Android app's settings on a computer now gives the address to use: https://configbridge.bwrk85.com.
