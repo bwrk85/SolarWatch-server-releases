@@ -277,8 +277,10 @@ see [Web interface](#web-interface-optional).
 ## Web interface (optional)
 
 The server can show a dashboard in your browser: the app's animated House
-view with live figures, graphs by day, 3 days, week or month (power as lines, columns or bars, with EV and Battery %), EV charging,
-a CSV download of your history, how each source is doing, and all of the
+view (or the power-flow diagram or boxes) with live figures and the battery on
+its **Now** page, graphs by day, 3 days, week or month (power as lines, columns
+or bars, with EV and Battery %) and EV charging on **Trends**, how each source
+is doing and a CSV download of your history on **Details**, and all of the
 app's Help topics (in folding sections, with search by brand, model or keyword). Its **Settings** page has the same settings as the app's
 Settings tab (every system, the SolarEdge and Tesla sign-ins, tariffs,
 location, Home Assistant (MQTT), log levels, and the Installer section), so

@@ -6,6 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.17 (2026-12-26)
+
+- A new look for the web interface, matching the app: navy and sky blue with an amber highlight, a new typeface, rounded cards, and light and dark themes redrawn, with the same graph colours as the app.
+- The long dashboard is now three pages, Now, Trends and Details, with a menu down the side (behind ☰ on a phone).
+- Now can show the live figures as the House, the power-flow diagram or boxes, and has a Battery card and today's power chart, like the app.
+- Trends opens with rings for solar, home, bought and sold.
+- Settings is a list of groups you tap into, with a search box.
+- A Full screen button shows the house full screen on a computer or wall console.
+
 ## 0.7.16 (2026-12-25)
 
 - Help has a new page about the app's home screen widgets.
