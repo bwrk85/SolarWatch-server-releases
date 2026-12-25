@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.15 (2026-12-25)
+
+- Help: how to use the new test buttons and checks on the app's Edit settings on a computer page.
+
 ## 0.7.14 (2026-12-25)
 
 - Gaps in Trends now include car charging from Easee and Ohme history, and from Evnex sessions that charged without long stops. With several chargers, all of their histories are added together. Not tried against real accounts yet.
