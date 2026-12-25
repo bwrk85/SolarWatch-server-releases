@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.16 (2026-12-25)
+
+- Help has a new page about the app's home screen widgets.
+- Amber Electric now sits in the background, as the optional extra it is: its settings are at the bottom of Energy and money, the price has moved from the top row to a small card lower down (buy, sell and spike warnings), and Compare plans no longer advertises it. Everything else about it works as before.
+
 ## 0.7.15 (2026-12-25)
 
 - Help: how to use the new test buttons and checks on the app's Edit settings on a computer page.

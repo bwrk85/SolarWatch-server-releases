@@ -2,8 +2,8 @@
 
 This add-on runs the SolarWatch server inside Home Assistant, instead of as
 its own Docker stack. It's the same server: it polls every source the
-SolarWatch app supports (inverters, batteries, EV chargers, cars and Amber
-prices) around the clock, keeps the history, and the phone app shows its data.
+SolarWatch app supports (inverters, batteries, EV chargers and cars, plus Amber
+prices as an optional extra) around the clock, keeps the history, and the phone app shows its data.
 
 It needs Home Assistant OS or a Supervised install (the ones with **Settings >
 Apps**), on a 64-bit Intel/AMD computer or a 64-bit ARM board such as a
