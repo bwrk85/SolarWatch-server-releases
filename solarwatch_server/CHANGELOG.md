@@ -6,6 +6,17 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.14 (2026-12-25)
+
+- Gaps in Trends now include car charging from Easee and Ohme history, and from Evnex sessions that charged without long stops. With several chargers, all of their histories are added together. Not tried against real accounts yet.
+- Experimental: Spare solar for the car can now pause battery charging on an Alpha ESS too (enter its address under Settings → Alpha ESS). The battery also stops running the house while paused. Not tried on real hardware, so run the test first.
+- Experimental: selling from the battery now also works with FoxESS (read over your network), Alpha ESS (enter its address under Settings → Alpha ESS) and Deye / Sunsynk. None has been tried on real hardware, so run the supervised test first, and read the Deye warning: its settings stay changed if the server is lost during a sale (at most half an hour of selling a day, never below your reserve).
+- Gaps in Trends are now also filled from FoxESS Cloud, Alpha ESS and Tesla (Fleet API) history, and from a Fronius's own archive. Other inverter brands keep no history SolarWatch can read. Not tried against real systems yet.
+- Experimental: Spare solar for the car can now pause battery charging on FoxESS (local), Sigenergy and SMA Sunny Boy Storage too. None has been tried on real hardware, so run the test first. A Sigenergy also stops running the house from the battery while paused.
+- Experimental: following spare solar now works with every car charger, not only OCPP. An Easee, Wallbox, Wattpilot, GoodWe EV charger, Sigen AC charger, Evnex or Tesla car is told how many amps to take; an Ohme or Sigen DC charger is switched on and off. None has been tried on real hardware yet. Needs a SolarWatch server; update the server for this.
+- Selling from the battery now also works with Huawei, SolarEdge, Fronius, Sigenergy and SMA batteries (experimental, off until your install passes the supervised test).
+- Selling from the battery now pauses a car charging on any charger SolarWatch can control, not just a Zappi, and resumes it afterwards.
+
 ## 0.7.13 (2026-12-24)
 
 - The Next days card, on the web dashboard and in the app, now shows "What was forecast today" under "Rest of today": yesterday evening's forecast for the whole day, so you can see how today is going against it.

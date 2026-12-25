@@ -490,6 +490,11 @@ The Alpha ESS, FoxESS and Deye / Sunsynk periods repeat daily, so a server that
 stays off would leave the battery charging at that time every day, even when it
 isn't free. Fronius, Sigenergy, SMA and SolarEdge need the battery's maximum charge rate set in
 Settings. The GoodWe notes below apply to a GoodWe.
+
+Selling from a FoxESS or Alpha ESS battery goes over the home network, not the
+cloud: a FoxESS needs to be read locally (port 502), and an Alpha ESS needs its
+address under Settings → Alpha ESS and Modbus TCP switched on (port 502, unit
+85). A Deye / Sunsynk is sold from through its Solarman logger.
  and it needs the battery size, rates with a free window and a
 forecast so the plan works. While the dry run or grid charging is on, the server reads the
 inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute
@@ -629,7 +634,7 @@ control switches itself off. A Zappi needs no extra port: its mode is set
 through the myenergi cloud with the hub serial number and API key already in
 Settings. An Easee, Wallbox or Evnex charger needs no extra port either: it is paused
 and resumed through its maker's cloud with the account already in Settings.
-A Sigen or GoodWe EV charger is paused and resumed over Modbus TCP, and a Wattpilot over its local WebSocket, on the same ports used to read them (GoodWe and Wattpilot control is experimental); an Ohme is controlled through its cloud (experimental). Car charging control sends nothing to any other service, except for a Tesla car: its start and stop commands go through Tesla's Fleet API, signed with the private key you pasted into Settings (held like the other secrets). The car's location is asked for to check it is at home and is kept in memory only.
+A Sigen or GoodWe EV charger is paused and resumed over Modbus TCP, and a Wattpilot over its local WebSocket, on the same ports used to read them (GoodWe and Wattpilot control is experimental); an Ohme is controlled through its cloud (experimental). Spare solar for the car pauses a FoxESS by its max charge current (Modbus TCP, port 502), a Sigenergy by remote EMS with a 0 kW charge limit (its Modbus port; the house isn't run from the battery meanwhile, and if the server dies while paused this lasts until it is back or remote EMS is switched off in mySigen) and an SMA Sunny Boy Storage by its write-only charge limit, rewritten every minute. Following spare solar also changes the charger's current setting over the same connection (a Wattpilot's amps, a GoodWe's charge mode and power, a Sigen AC charger's output current, or the cloud setting of an Easee, Wallbox or Evnex) and puts it back afterwards. Car charging control sends nothing to any other service, except for a Tesla car: its start, stop and charging amps commands go through Tesla's Fleet API, signed with the private key you pasted into Settings (held like the other secrets). The car's location is asked for to check it is at home and is kept in memory only.
 
 ## Home Assistant add-on
 
