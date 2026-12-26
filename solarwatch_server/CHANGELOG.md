@@ -6,6 +6,27 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.18 (2026-12-26)
+
+- Trends has a new ring for EV charging beside Solar, Home, Bought and Sold.
+- Page titles are now in SolarWatch amber beside the logo, and the menu button's lines are in the logo's colours.
+- GoodWe time slots 5 to 8 (set in SEMS+) are now read, shown on the Schedules page, counted by the battery plan and checked before SolarWatch charges or sells.
+- A new Schedules page in the menu shows what SolarWatch has planned, is doing and has done, what is set on your inverter (such as SEMS+ timed charge and discharge) and your Zappi's boost timers. Skip or delete anything planned, and disable, re-enable or delete a GoodWe's time slots.
+- Paid off-peak charging can buy at your cheapest rate to avoid dearer power when your bill target would be missed. It's off until you switch it on, does a 7-day dry run first, and only goes live when you tell it to.
+- Optionally buy free power to sell when your bill target can't be reached otherwise. Off by default, with its own dry run.
+- Selling now waits while your car has to charge to reach its minimum by departure.
+- Set a bill target (a bill of nothing, a set credit, or a most-you'll-pay amount) and selling is held to what gets you there. It starts in a dry run.
+- With House battery first or Car first, free power windows now fill the home battery to your charge limit and the car until it's full.
+- Choose who gets the spare solar first: the usual order, the house battery, or the car (Installer → Automatic control).
+- Fixed: with spare solar for the car on, battery charging is now paused during zero feed-in hours too, and left alone in your free power windows.
+- On a phone on its side, or full screen, today's chart, the live figures and the battery now fit on one screen.
+- The column and bar graphs are drawn much thicker, so they're easier to read.
+- Grid charging, selling, car charging and spare solar for the car are now one section, Installer → Automatic control. Each has a switch showing Off, Dry run or Live, with buttons to put everything in dry run or stop everything.
+- It offers only the battery and charger you've set up, and keeps one log for all four, with a "Changes only" filter.
+- A finished 7-day dry run is now kept when you switch something off and on again.
+- Switching off spare solar for the car now sets a Zappi it had stopped back to Eco+, instead of leaving it Stopped.
+- Grid charging keeps to your free period's exact times, such as 11:30 to 13:45, and stops when a free daily allowance is nearly used up.
+
 ## 0.7.17 (2026-12-26)
 
 - A new look for the web interface, matching the app: navy and sky blue with an amber highlight, a new typeface, rounded cards, and light and dark themes redrawn, with the same graph colours as the app.

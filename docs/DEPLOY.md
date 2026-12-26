@@ -461,7 +461,8 @@ lasts 30 minutes on that device or browser (the app forgets it when it closes;
 a browser tab forgets it when the tab closes). **Lock** ends it sooner.
 
 **Grid charging** lets the server charge the battery from the grid in the free
-windows the Battery plan picks. It works with a GoodWe hybrid (ET, EH, BT,
+windows the Battery plan picks, to your tariff's own minutes, and stops once a
+free daily allowance is nearly used up. It works with a GoodWe hybrid (ET, EH, BT,
 BH or ESA) that the server reads over the home network (Settings → GoodWe:
 Home Wi-Fi), or a Sungrow SH hybrid read over Modbus TCP (Settings → Sungrow;
 an SG string inverter has no battery). Pick the inverter in the Grid charging
@@ -499,7 +500,7 @@ address under Settings → Alpha ESS and Modbus TCP switched on (port 502, unit
 85). A Deye / Sunsynk is sold from through its Solarman logger.
  and it needs the battery size, rates with a free window and a
 forecast so the plan works. While the dry run or grid charging is on, the server reads the
-inverter's first four time slots (what SEMS+ calls TOU or Eco mode) every minute
+inverter's time slots (up to eight) (what SEMS+ calls TOU or Eco mode) every minute
 and lists them, marking the one it set itself; a slot you add, change or remove in
 SEMS+ is noticed and logged. It writes only to the first empty slot, never to one
 you use, and leaves a planned window alone if a slot of yours already charges then.
@@ -1050,7 +1051,7 @@ between Home Assistant and Portainer.
 | Huawei doesn't answer | Modbus TCP must be switched on in FusionSolar (SDongle → Modbus TCP → Enable (unrestricted)). The SDongle allows only one Modbus client, so read it from the server or the phone, not both. |
 | SMA doesn't answer | Modbus TCP must be switched on in the inverter's web page (Device parameters → External communication → Modbus → TCP server), and the device address is 3 unless changed. |
 | Alpha ESS refuses the key | The developer ID and secret come from open.alphaess.com, and the system has to be added there with its serial and check code. AlphaCloud allows one call every 10 seconds per system. |
-| Tesla car charging does nothing | Choose Tesla car under Installer → Car charging and read its log. It needs the private key pasted under Settings → Tesla account, a fresh Tesla sign-in (for the charging and location permissions), the key added to the car at `https://tesla.com/_ak/<domain>`, a saved home location, and the car plugged in within 200 m of it. |
+| Tesla car charging does nothing | Choose Tesla car as the Car charger under Installer → Automatic control and read its log. It needs the private key pasted under Settings → Tesla account, a fresh Tesla sign-in (for the charging and location permissions), the key added to the car at `https://tesla.com/_ak/<domain>`, a saved home location, and the car plugged in within 200 m of it. |
 | Tesla Fleet API says the app isn't registered | Tesla fetches `https://<domain>/.well-known/appspecific/com.tesla.3p.public-key.pem` when you tap Register with Tesla. The server serves the key pasted in Settings there without the API key; with Cloudflare Access, add a Bypass policy for that path. |
 | Fronius doesn't answer | Your Docker host must reach the inverter on HTTP port 80 (test with `curl http://<ip>/solar_api/v1/GetPowerFlowRealtimeData.fcgi` from the Docker host). On a GEN24, switch on Solar API in its web page under Communication. |
 | GoodWe on the home network doesn't answer | Your Docker host must reach the inverter's dongle on UDP port 8899 (or TCP 502 if you chose Modbus TCP). Docker's default bridge network is fine for this. Newer Wi-Fi/LAN Kit 2.0 dongles and ESA inverters often only answer Modbus TCP, and it must be switched on first in the SolarGo app (connect over Bluetooth, then the communication settings). `Connected to …, but it sent no Modbus answer` means the network is fine and Modbus TCP is off, or another app holds the connection. Check the inverter type matches the model. See [Checking the server can reach a device](#checking-the-server-can-reach-a-device). |
