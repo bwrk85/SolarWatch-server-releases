@@ -640,7 +640,9 @@ charging** (Settings > Installer, behind the installer password, with a 7-day
 dry run first) and choose the OCPP charger, it also sends the charger a
 charging limit of 0 A to pause it and clears that limit to resume, following
 the car plan. Not every charger honours charging limits; if one refuses, the
-control switches itself off. A Zappi needs no extra port: its mode is set
+control switches itself off. A Zappi changed by hand is instead left alone
+until the car is unplugged, and it rests Stopped when there is nothing to
+charge. A Zappi needs no extra port: its mode is set
 through the myenergi cloud with the hub serial number and API key already in
 Settings. An Easee, Wallbox or Evnex charger needs no extra port either: it is paused
 and resumed through its maker's cloud with the account already in Settings.

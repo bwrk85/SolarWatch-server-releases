@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.22 (2026-12-26)
+
+- A Zappi is now kept Stopped when the car doesn't need charging, instead of being left on Eco+, which could draw on the home battery. Eco+ is only used while there is real spare solar for the car (in the plan's solar hours, or past the car's minimum with Use spare solar for the car on).
+- Charge the car by hand from the EV charging card: Charge now (Fast), Eco+, Eco or Stop. Set an end time or a car charge level and automatic control takes over again when it's reached, or when you unplug (needs a SolarWatch server).
+- Changing the Zappi in the myenergi app no longer switches car charging control off: your choice is left until you unplug.
+
 ## 0.7.21 (2026-12-26)
 
 - Selling from the battery now discharges flat out in a short burst at the start of the feed-in window, instead of slowly across the whole window. This stops the house eating part of the sale, and buying from the grid while the battery still has charge. Cars stopped for the sale go back when the window ends.
