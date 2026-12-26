@@ -52,6 +52,8 @@ With a SolarEdge cloud sign-in, open SolarEdge alerts show on the dashboard, gap
 
 **Installer → Polling** (app or web interface) sets how often each source is read, for installers who want a local inverter read faster or a cloud service more gently. Every source has **Back to default**, so the usual pace never has to be remembered.
 
+**Eco mode check (GoodWe):** Settings → GoodWe says whether a hybrid inverter is in Eco mode, which its own timed charge and discharge slots need. It reads over the home network and changes nothing.
+
 **Schedules** (in the menu of the app and web interface) shows what SolarWatch has planned, is doing and has done for the battery and the car, what is set on a GoodWe's time slots (up to eight) (such as SEMS+ timed charge and discharge) or a Huawei's or Sungrow's periods, and a myenergi Zappi's boost timers. Planned items can be skipped, restored or deleted. A GoodWe's slots can be disabled, re-enabled or deleted with the installer password; Huawei and Sungrow periods and Zappi timers are shown only.
 
 **Installer → Export limit** (app or web interface) shows the grid export limit your inverter holds, and can change it on GoodWe hybrid, Huawei and Sigenergy inverters, with a supervised test to find out a GoodWe's unit, never above the limit entered under Grid connection. It is new and not yet tried on real hardware.

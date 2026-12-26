@@ -277,7 +277,7 @@ see [Web interface](#web-interface-optional).
 ## Web interface (optional)
 
 The server can show a dashboard in your browser: the app's animated House
-view (or the power-flow diagram or boxes) with live figures and the battery on
+view (or the Flow or Overview choice) with live figures and the battery on
 its **Home** page, the car and charger on **Car**, graphs by day, 3 days, week or month (power as lines, columns
 or bars, with EV and Battery %) on **Trends**, how each source
 is doing and a CSV download of your history on **Details**, and all of the

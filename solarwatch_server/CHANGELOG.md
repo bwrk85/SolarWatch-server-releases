@@ -6,6 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.1 (2026-12-26)
+
+- The choices at the top of the Home page are now called House, Flow and Overview (Flow was Diagram, and Overview was Boxes).
+- New under Installer → Automatic control → Charge the battery from the grid: when one of your own discharge slots works against the plan (it clashes with a grid charge, would leave you buying power later, or takes the car's charging time), SolarWatch can stop it at a higher battery level or switch it off for that run, then put it back. It asks first unless you choose otherwise.
+- Settings → GoodWe now has an Eco mode field, which reads your inverter and says whether it is in Eco mode (hybrid inverters read over your home network).
+- Selling from the battery no longer says your own charge slot is in the way when it doesn't overlap the sale, so you aren't asked to switch it off.
+- New under Installer → Automatic control → Sell from the battery: choose what happens when one of your own time slots is in the way of a sale (ask me each time, switch it off for the sale, or never). A slot switched off for a sale is turned back on as soon as the sale no longer needs it.
+- Your own charge slot now counts as the free refill, so selling can rely on it without grid charging.
+
 ## 0.8.0 (2026-12-26)
 
 - The web interface now shows the server's version number at the bottom of the menu on every page, including Settings and Help.
