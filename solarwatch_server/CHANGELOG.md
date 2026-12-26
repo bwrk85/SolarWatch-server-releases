@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.19 (2026-12-26)
+
+- New under Settings → Installer → Export limit: see each inverter's grid export limit, and change it or put it back on GoodWe hybrid, Huawei and Sigenergy inverters. New and not yet tried on real hardware.
+
 ## 0.7.18 (2026-12-26)
 
 - Trends has a new ring for EV charging beside Solar, Home, Bought and Sold.

@@ -460,6 +460,11 @@ it. Without it, the Installer section says it's off and how to turn it on.
 lasts 30 minutes on that device or browser (the app forgets it when it closes;
 a browser tab forgets it when the tab closes). **Lock** ends it sooner.
 
+**Export limit** (Settings > Installer > Export limit) shows the grid export limit each inverter holds, readable
+without the password. With it, the limit can be changed or put back on a GoodWe hybrid, Huawei or Sigenergy, never
+above the Grid export limit entered under Grid connection. It needs no new environment variable or port. Only a manual
+press changes it, and it has not yet been tried on real hardware.
+
 **Grid charging** lets the server charge the battery from the grid in the free
 windows the Battery plan picks, to your tariff's own minutes, and stops once a
 free daily allowance is nearly used up. It works with a GoodWe hybrid (ET, EH, BT,
