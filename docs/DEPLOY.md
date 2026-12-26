@@ -278,8 +278,8 @@ see [Web interface](#web-interface-optional).
 
 The server can show a dashboard in your browser: the app's animated House
 view (or the power-flow diagram or boxes) with live figures and the battery on
-its **Now** page, graphs by day, 3 days, week or month (power as lines, columns
-or bars, with EV and Battery %) and EV charging on **Trends**, how each source
+its **Home** page, the car and charger on **Car**, graphs by day, 3 days, week or month (power as lines, columns
+or bars, with EV and Battery %) on **Trends**, how each source
 is doing and a CSV download of your history on **Details**, and all of the
 app's Help topics (in folding sections, with search by brand, model or keyword). Its **Settings** page has the same settings as the app's
 Settings tab (every system, the SolarEdge and Tesla sign-ins, tariffs,
@@ -721,7 +721,7 @@ restart doesn't reset them. The topics and sensors are listed in
 **Reading Home Assistant sensors.** It works the other way too: the server can
 read power sensors you already have in Home Assistant (a hot water system,
 pool pump, smart plug or separate CT clamp) from the same broker, show them on
-the app's Now tab and the web dashboard, and keep one reading a minute.
+the app's Home page and the web dashboard, and keep one reading a minute.
 Publishing must be on. Make Home Assistant send each sensor to MQTT, for
 example with MQTT Statestream in `configuration.yaml`:
 

@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.0 (2026-12-26)
+
+- The web interface now shows the server's version number at the bottom of the menu on every page, including Settings and Help.
+- The web interface's Now page is now called Home.
+- A new Car page, shown when you have a car or an EV charger, holds the EV charging cards, with new ones: Ready to go, Charging today, where the charge came from, this month's cost, charging history, recent charges and the car's charge level.
+- Keep an odometer record on the Car page: add readings by date, see distance, energy per 100 km and petrol savings, and export the readings and charge history as a CSV file.
+- New Petrol comparison settings, for the savings figure.
+
 ## 0.7.22 (2026-12-26)
 
 - A Zappi is now kept Stopped when the car doesn't need charging, instead of being left on Eco+, which could draw on the home battery. Eco+ is only used while there is real spare solar for the car (in the plan's solar hours, or past the car's minimum with Use spare solar for the car on).
