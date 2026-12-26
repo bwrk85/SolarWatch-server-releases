@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.21 (2026-12-26)
+
+- Selling from the battery now discharges flat out in a short burst at the start of the feed-in window, instead of slowly across the whole window. This stops the house eating part of the sale, and buying from the grid while the battery still has charge. Cars stopped for the sale go back when the window ends.
+- Plans filled in from Energy Made Easy now include GST. Before, usage, supply and controlled load prices came in without it, so the other plan looked about 10% cheaper than it is. If you filled a plan in this way before, pick it again and save.
+- Browsing retailers' plans on the Settings page now lists each plan once. If the retailer publishes it in several versions, such as with or without controlled load (off-peak hot water), you pick yours after looking at it, and the controlled load rates are shown.
+- The stray "null" line under a plan's details is gone.
+- The car plan now says the car has reached its target when it is exactly at the level you wanted, instead of "already above" it.
+
 ## 0.7.20 (2026-12-26)
 
 - Settings → Installer → Export limit has a supervised test that finds out whether your GoodWe counts the limit in watts, so SolarWatch can then change it.
