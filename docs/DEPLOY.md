@@ -463,7 +463,9 @@ a browser tab forgets it when the tab closes). **Lock** ends it sooner.
 **Export limit** (Settings > Installer > Export limit) shows the grid export limit each inverter holds, readable
 without the password. With it, the limit can be changed or put back on a GoodWe hybrid, Huawei or Sigenergy, never
 above the Grid export limit entered under Grid connection. It needs no new environment variable or port. Only a manual
-press changes it, and it has not yet been tried on real hardware.
+press changes it, and it has not yet been tried on real hardware. Where a GoodWe's unit isn't known, a supervised
+test started here switches a limit on briefly; if the server loses the inverter meanwhile, it keeps trying to switch
+it off, including after a restart, so keep the server running and able to reach the inverter.
 
 **Grid charging** lets the server charge the battery from the grid in the free
 windows the Battery plan picks, to your tariff's own minutes, and stops once a

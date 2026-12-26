@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.7.20 (2026-12-26)
+
+- Settings → Installer → Export limit has a supervised test that finds out whether your GoodWe counts the limit in watts, so SolarWatch can then change it.
+
+- Help and settings no longer send you to GoodWe's retired SolarGo app.
+
 ## 0.7.19 (2026-12-26)
 
 - New under Settings → Installer → Export limit: see each inverter's grid export limit, and change it or put it back on GoodWe hybrid, Huawei and Sigenergy inverters. New and not yet tried on real hardware.
