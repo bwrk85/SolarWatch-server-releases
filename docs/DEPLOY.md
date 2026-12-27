@@ -604,14 +604,39 @@ the returned URL in a browser, approve, then send the address the browser
 ends up on (it won't load; copy it from the address bar) to
 `POST /api/v1/solaredge/sign-in/complete` as `{"redirect": "..."}`.
 
-## AirTouch 5 air conditioner (optional)
+## Air conditioner: AirTouch, iZone, Daikin, Sensibo, ActronAir, LG, Mitsubishi or Fujitsu (optional)
 
-In **Settings → Air conditioning → AirTouch 5**, switch it on and enter the console's IP address (give it a fixed
-address in your router). The server connects to it on TCP port 9005 once a minute, reads it and hangs up. The
-container only needs to reach your home network, so no new ports, volumes or variables. It only reads the
+In **Settings → Air conditioning → Air conditioner**, switch it on, choose AirTouch 4, AirTouch 5, iZone, Daikin (BRP069) or Daikin AirBase (BRP15B61) and enter
+the console's, bridge's or adapter's IP address (give it a fixed address in your router). The server connects to it on TCP port 9005 (AirTouch 4: 9004; iZone and Daikin: 80) once a minute, reads it and hangs up. The
+container only needs to reach your home network, so no new ports, volumes or variables. The **Air con** page
+(shown once an AirTouch is set up) reads it and sends what you tap there, with no installer password, and draws graphs from the readings the server has kept (`SW_SAMPLE_RETENTION_DAYS` limits how far back they are kept; the graphs show up to 30 days). Its schedules need the server to be running at their times (set `SW_TIMEZONE`, which they follow), and don't run on a restored or migrated server until the air conditioner has been turned on and off from the page there, so two servers never drive one console; `SW_WEB_READ_ONLY`
+stops the web page changing it. On its own the server only reads the
 air conditioner unless **Installer → Air conditioner** is switched on, which needs `SW_INSTALLER_PASSWORD`. The console
 has no timer of its own: stopping the container puts a moved set temperature back, but if the machine loses power or
 the network while one is moved, set it on the console yourself.
+
+For Sensibo, enter your API key (from home.sensibo.com/me/api) instead of an address; the server asks `home.sensibo.com`
+over HTTPS every two minutes, so it needs outbound internet access. The key is stored encrypted with the other passwords.
+
+For ActronAir, tap **Sign in to ActronAir** and approve on ActronAir's page; no address or password is entered. The
+server then asks `nimbus.actronair.com.au` (or `que.actronair.com.au`) over HTTPS every two minutes. The sign-in token is
+stored encrypted with the other passwords. SolarWatch uses the sign-in ActronAir offers Home Assistant, which ActronAir
+could change or withdraw. After restoring a backup or migrating, you may need to sign in again.
+
+For LG, enter your two-letter country code and a ThinQ access token (from connect-pat.lgthinq.com); the server asks
+LG's `api-kic`, `api-aic` or `api-eic.lgthinq.com` over HTTPS every three minutes. The token is stored encrypted with the
+other passwords.
+
+For Mitsubishi Electric (Australia and New Zealand), enter your Wi-Fi Control app email and password; the server asks
+`api.melview.net` over HTTPS every two minutes. The password is stored encrypted with the other passwords. Mitsubishi
+publishes no interface for this, so it could stop working.
+
+A Fujitsu that uses the anywAiR app is a rebranded Sensibo: choose Sensibo for it. Fujitsu FGLair is **experimental**: enter your FGLair email and password; the server asks `user-field.aylanetworks.com` and
+`ads-field.aylanetworks.com` (Europe: the `-eu` hosts) over HTTPS every two minutes. It identifies itself with the FGLair
+app's own sign-in codes, which Fujitsu did not issue to SolarWatch and could change or block.
+
+AirTouch 4, iZone, Daikin, Sensibo, ActronAir, LG, Mitsubishi and Fujitsu haven't been tried on real equipment: they can be read and controlled from the Air con page, but have no
+schedules and no automatic control.
 
 The history stays in the server's database, and what is learned from it is worked out from there. If a meter or smart
 plug measures the air conditioner's own power, add it as a sensor under Home Assistant (MQTT) and enter its name in

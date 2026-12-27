@@ -6,6 +6,20 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.2 (2026-12-27)
+
+- Experimental: Fujitsu air conditioners that use the FGLair app work with the Air con page: choose Fujitsu under Settings → Air conditioning → Air conditioner and enter your FGLair email and password. (A Fujitsu that uses the anywAiR app works through Sensibo instead.) It signs in with the FGLair app's own codes, which Fujitsu could change, and hasn't been tried with a real account yet, so it has no schedules or automatic control.
+- Mitsubishi Electric air conditioners in Australia and New Zealand work with the Air con page: choose Mitsubishi Electric under Settings → Air conditioning → Air conditioner and enter your Wi-Fi Control app email and password. It hasn't been tried with a real account yet, so it has no schedules or automatic control.
+- LG ThinQ air conditioners work with the Air con page: choose LG ThinQ under Settings → Air conditioning → Air conditioner, then enter your country code and a ThinQ access token. It hasn't been tried with a real account yet, so it has no schedules or automatic control.
+- ActronAir Neo and Que systems work with the Air con page: choose ActronAir under Settings → Air conditioning → Air conditioner and tap Sign in to ActronAir. It hasn't been tried with a real system yet, so it has no schedules or automatic control.
+- Sensibo controllers work with the Air con page: choose Sensibo under Settings → Air conditioning → Air conditioner and enter your Sensibo API key. It hasn't been tried with a real account yet, so it has no schedules or automatic control.
+- Daikin air conditioners with a Wi-Fi adapter (BRP069) or a ducted AirBase (BRP15B61) work with the Air con page: choose it under Settings → Air conditioning → Air conditioner. It hasn't been tried on real equipment yet, so it has no schedules or automatic control.
+- iZone ducted systems work with the Air con page: choose iZone under Settings → Air conditioning → Air conditioner. It hasn't been tried on real equipment yet, so it has no schedules or automatic control.
+- AirTouch 4 consoles work with the Air con page: choose the console under Settings → Air conditioning → Air conditioner. It hasn't been tried on real equipment yet, so it has no schedules or automatic control.
+- Air con schedules: the server turns the air conditioner on and off at set times, once an on and an off from the page have been seen to work.
+- New Air con page on the web dashboard and in the app when an AirTouch 5 is set up: switch the air conditioner and each zone on or off, and change set temperatures, mode, fan speed and damper openings. The air conditioning card has moved there from the Home page.
+- Air con graphs: each zone's temperature for today, 7 days or 30 days against the weather outside, running time per day, and a view of one zone with its thermostat setting.
+
 ## 0.8.1 (2026-12-26)
 
 - The choices at the top of the Home page are now called House, Flow and Overview (Flow was Diagram, and Overview was Boxes).
