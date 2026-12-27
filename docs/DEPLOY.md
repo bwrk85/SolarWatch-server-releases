@@ -568,6 +568,11 @@ history) and sends nothing, so adding a device can't overwrite the server. Keep 
 device: two devices polling the same accounts by themselves keep signing each
 other out.
 
+For a tablet or wall panel that stays on the wall, then turn on **Settings →
+App → Console mode** in the app on that device. The setting is kept on that
+device only, so it doesn't change anyone's phone, and the server needs no
+change for it.
+
 Or, without the app, use the app's settings backup:
 
 1. In the app: **Settings > SolarWatch server > Back up and restore > Back up
@@ -603,6 +608,34 @@ sign-in is lost, start a new one with `POST /api/v1/solaredge/sign-in`, open
 the returned URL in a browser, approve, then send the address the browser
 ends up on (it won't load; copy it from the address bar) to
 `POST /api/v1/solaredge/sign-in/complete` as `{"redirect": "..."}`.
+
+### Find devices instead of typing addresses
+
+In the app or the web interface, **Settings → Find devices** has the server
+search your home network and set up what you choose. It needs no change to
+your stack: it asks each address in turn, which works from Docker's bridge
+network. Enter your home network (such as `192.168.1.0/24`) if it isn't filled
+in; the container's own `172.x` network is not the one to use. The computer
+running Docker must be able to reach the devices (see Troubleshooting,
+"Checking the server can reach a device").
+
+### When a device's address changes
+
+It's still best to reserve each device's address in your router. If one does
+change, the server notices after about 10 minutes of failed readings (30 if
+nothing else answers either), searches the old address's network for the same
+serial number, and either updates the address itself (inverters, Wall
+Connectors and air conditioners it only reads) or asks under **Settings → Find
+devices** (anything with a password, or a battery or air conditioner it controls
+or schedules). It never changes an address while it is in the middle of
+controlling a battery or charger. FoxESS, GoodWe DT/ES and the GoodWe EV charger
+aren't followed.
+
+Air conditioners followed are AirTouch 5 and 4, iZone and Daikin's own Wi-Fi
+adapters. AirTouch and iZone are recognised by the ID in their reply to a UDP
+question (ports 49005, 49004 and 12107), sent to one address at a time, so the
+Docker bridge network needs no change. This hasn't been tried against real
+consoles: if yours isn't followed, reserve its address in your router.
 
 ## Air conditioner: AirTouch, iZone, Daikin, Sensibo, ActronAir, LG, Mitsubishi or Fujitsu (optional)
 
@@ -764,6 +797,12 @@ the web Settings page, Server > Home Assistant (MQTT)): a name, the topic
 MQTT themselves (Shelly, Tasmota, Zigbee2MQTT) can be read straight from their
 own power topic. A message can be a plain number or JSON with a `value`,
 `state` or `power` field. Nothing new is needed in the stack.
+
+Instead of typing topics, tap **Find sensors on the broker** there and add the
+ones you want. It lists sensors announced with Home Assistant discovery and
+ones sent by Statestream; add `publish_attributes: true` under
+`mqtt_statestream` so their units are sent too. **Find broker** looks for the
+broker on your home network.
 
 **If it doesn't connect:** the status line gives the reason. *Nothing
 answered* means the address or port is wrong, the broker isn't running, or

@@ -8,7 +8,7 @@ You don't need it to use the app. It helps if you want:
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
 - SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view, graphs, Help and **Settings** as the app, which you can add to your home screen and open like an app, and which can show a QR code to connect the Android app on a phone or wall console without typing,
-- the app on several phones, tablets or a wall console at once, all sharing the server's settings (a change on one shows up on the others within seconds),
+- the app on several phones, tablets or a wall console at once, all sharing the server's settings (a change on one shows up on the others within seconds), with the app's Console mode for a screen on the wall,
 - a solar and home-use forecast for the next days, worked out every hour from Open-Meteo (or Solcast, if you add a free account), your panels and your history, allowing for hot and cold days, shown as a likely range, and checked against what really happened day by day on the Trends page (it only reads and advises),
 - an Air con page for a Polyaire AirTouch 4 or 5, iZone, a Daikin Wi-Fi adapter, an ActronAir account, an LG ThinQ account, a Fujitsu FGLair login (experimental), a Mitsubishi Wi-Fi Control login or Sensibo controllers (AirTouch 4, iZone, Daikin, ActronAir, LG, Mitsubishi and Sensibo are untried, with no schedules or automatic control): turn the air conditioner and zones on or off and set temperatures, mode, fan speed and dampers, see each zone and its temperature, temperature graphs and running time per day, on/off schedules, with rooms outside your comfortable range marked, what it has learned about the air conditioner, a guided test run and set-temperature suggestions (apart from what you tap, it only reads and suggests, unless you switch on its control of the set temperature, which is off by default; the controls are not yet tried on a real AirTouch),
 - a Grid connection card: single or three phase (filled in from your devices where they say), your electricity network and its usual export limit,
@@ -19,6 +19,8 @@ You don't need it to use the app. It helps if you want:
 - scheduled backups (off until you switch them on): everything or settings only, every day, week or month, kept in the server's data folder, your Google Drive or a file share.
 
 ## Set it up
+
+**Settings → Find devices** (in the app or the web interface) searches your home network for inverters, chargers and air conditioners and sets up the ones you choose. If a device's address later changes, the server looks for it by serial number, air conditioners on your network included. It needs no change to the Docker stack.
 
 Follow **[docs/DEPLOY.md](docs/DEPLOY.md)**. It covers installing Docker and Portainer on Linux or Windows, making the two keys, creating the stack from [docker-compose.yml](docker-compose.yml), reaching the server from outside your home, and loading your settings from the app.
 

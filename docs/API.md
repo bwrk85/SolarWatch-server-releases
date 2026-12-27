@@ -47,9 +47,10 @@ header `X-SolarWatch-Web: 1` instead of the API key: `GET /api/v1/info`,
 (unless `SW_WEB_READ_ONLY` is on): `GET` and `PATCH /api/v1/settings`
 (secrets always come back masked, even with `?reveal=true`),
 `POST /api/v1/settings/check`, `POST /api/v1/settings/import-backup`,
+the Find devices calls (`GET /api/v1/discovery` and `POST /api/v1/discovery/scan`, `/stop`, `/setup` and `/move`),
 `POST /api/v1/sell-control` and its `/stop`, `/test`, `/approve` and `/put-back`,
 `GET /api/v1/goodwe/stations`, `GET /api/v1/goodwe/eco-mode`, the plan browser's `GET /api/v1/plans/brands`, `/plans/search` and `/plans/detail`, `POST /api/v1/diagnostics/report`, the SolarEdge and Tesla sign-in calls,
-`GET`/`PUT /api/v1/mqtt`, `GET`/`PUT /api/v1/logging`, the sharing calls (`GET /api/v1/share`, `POST /api/v1/share/delete`, `GET /api/v1/diagnostics/preview`, `POST /api/v1/diagnostics/send` and `POST /api/v1/diagnostics/trace`) and
+`GET`/`PUT /api/v1/mqtt` with `POST /api/v1/mqtt/find-sensors` and `/find-brokers`, `GET`/`PUT /api/v1/logging`, the sharing calls (`GET /api/v1/share`, `POST /api/v1/share/delete`, `GET /api/v1/diagnostics/preview`, `POST /api/v1/diagnostics/send` and `POST /api/v1/diagnostics/trace`) and
 the `/api/v1/charge-pause` calls (reading, saving, `/stop` and `/test`; with the installer password for all but reading and Stop), the `/api/v1/export-limit` calls (reading; changing and putting back need the installer password), `GET` and `POST /api/v1/zappi`, `POST /api/v1/car/odometer` and `/odometer/remove`, `POST /api/v1/refresh`, `POST /api/v1/solcast/test`, `POST /api/v1/climate/test`, `POST /api/v1/climate/command`, `POST /api/v1/climate/schedules` and `/remove`, the `/api/v1/climate-control` calls (with the installer password for all but reading and Stop), `GET /api/v1/history/compare`, `GET /api/v1/control`, `POST /api/v1/control`, `POST /api/v1/control/slots`, `/approve`, `POST /api/v1/control/stop` and `POST /api/v1/control/stop-all`, `GET /api/v1/control/auto`, `GET /api/v1/control/log`, `GET /api/v1/schedules`, `POST /api/v1/schedules/skip`, `/restore` and `/slot` (the last also needs the installer unlock) and `POST /api/v1/control/dry-run-all` and `POST /api/v1/control/priority` and `POST /api/v1/control/bill-target` (Automatic control; grid charging's own calls; and `GET /api/v1/ev-control`, `POST /api/v1/ev-control` and `POST /api/v1/ev-control/stop` for Car charging, the same way; switching it on or changing it still needs the installer unlock), plus `POST /api/v1/connection-qr` (which also needs the
 web password again, see "Connection QR code") and the Installer section's calls
 (`/api/v1/installer` and everything under `/api/v1/migration`), which also need
@@ -80,6 +81,8 @@ announced with Home Assistant's MQTT discovery. Off until switched on.
 | --- | --- |
 | `GET /api/v1/mqtt` | `{"settings": {"enabled", "host", "port", "tls", "username", "password", "topicPrefix", "discoveryPrefix", "intervalSeconds", "extraSensors"}, "connected", "broker", "brokerFrom", "lastError", "lastPublished", "sensors", "serverBroker", "homeAssistantAddon"}`. The password comes back as `********` when one is saved. `broker` is the `host:port` in use; `brokerFrom` is `app` or `server` (from `SW_MQTT_HOST`, or Home Assistant's broker for the add-on); `serverBroker` is that server broker, used when `host` is blank. `sensors` counts the sensors announced so far. `extraSensors` lists the Home Assistant sensors the server reads from the broker while publishing is on: `name`, `topic` (exact, no `+` or `#`) and `unit` (`W` or `KW`); each message on the topic is a number, or JSON with `value`, `state` or `power`. |
 | `PUT /api/v1/mqtt` | Saves the settings (same fields as `settings`; a missing or `********` password keeps the saved one, and a missing `extraSensors` keeps the saved sensors; up to 20, blank rows dropped) and reconnects. `400` with the reason if a value isn't valid. Answers like `GET`. |
+| `POST /api/v1/mqtt/find-sensors` | The same body as `PUT` (nothing is saved). Listens on the broker for a few seconds and answers `{"sensors": [{"name", "topic", "unit", "watts"?}], "problem"}`: power sensors announced with Home Assistant discovery, or sent by MQTT Statestream. SolarWatch's own are left out. |
+| `POST /api/v1/mqtt/find-brokers` | `{"network"?}` (blank uses the network of a device already set up). Answers `{"brokers": ["192.168.1.20"], "problem"}`: addresses that answer as an MQTT broker on port 1883. No sign-in is sent. |
 
 Topics, with the default prefix `solarwatch`: `solarwatch/status` is `online`
 or `offline` (retained, and the connection's last will);
@@ -196,6 +199,24 @@ Needing an unlock: everything under `/api/v1/migration`, `PUT /api/v1/settings`,
 | `GET /api/v1/installer/polling` | Needs an unlock. `{"sources": [...]}` for every source that is set up: `id` (a source name such as `ZAPPI`), `label`, `defaultSeconds`, `seconds` (the pace now), `custom` (true when it was changed), `minSeconds`, `maxSeconds` (3600) and `note`. The fastest allowed is half the default for sources read every 30 seconds or slower, otherwise 5 seconds. |
 | `POST /api/v1/installer/polling` | Needs an unlock. `{"id", "seconds"?}` sets how often one source is read; leave `seconds` out to put it back to its default. Answers the same list as the `GET`, and applies at once. The paces are kept apart from the settings (so the app saving its settings never changes them) and are in server backups. SolarEdge's website pace is the slow one: "Faster live power while watching" still reads every 15 s while someone is viewing, and after SolarEdge asks to slow down it is read no faster than once a minute. A server reset puts every pace back to its default. |
 | `POST /api/v1/installer/reset` | `{"confirm": "RESET", "history"?: true}`. Puts every setting back to its default and forgets what was learned from the sources (sign-in pauses, SEMS session, battery size, SolarEdge ratio); with `history`, also erases every reading and roll-up. MQTT, Portainer, file share, scheduled backups, logging and the settings backup files are kept. Answers `{"ok", "message"}`, then restarts the server in-process. |
+
+## Find devices
+
+Searches the home network the server is on. Only private IPv4 networks from
+/22 to /30, one search at a time. It only reads from devices and never sends a
+password or token. Inverters and chargers already set up are not asked again
+over Modbus, unless they have stopped answering.
+
+When a device that has a saved serial number stops answering, the server also
+searches by itself (the `/24` around its old address).
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/v1/discovery` | `running`, `finished`, `done` and `total` (progress), `step`, `network` (the one searched), `suggestedNetwork` (from a device already set up, or blank), `error` and `results`: each with `kind`, `label`, `confidence` (`Sure`, `Likely` or `Possible`), `host`, `detail`, `alreadySetUp`, `replaces` (what setting it up takes the place of, in words, or blank), `secretField` / `secretLabel` (the password or token to ask for, or blank) and `secretSaved` (one is saved, so it need only be typed to change it). Also `moves`: devices found at a new address, each with `id`, `label`, `from`, `to`, `state` (`ASK`: waiting for approval; `BLOCKED`: the server is controlling it, see `reason`; `UPDATED`: already changed) and `reason`. |
+| `POST /api/v1/discovery/scan` | `{"network": "192.168.1.0/24"}` (a single address means its /24). Starts a search and answers like `GET`. `400` if the network can't be searched or a search is running. Serial numbers of devices it reads that are already set up are saved in the `deviceIds` setting (inverters polled over Modbus are left alone). |
+| `POST /api/v1/discovery/stop` | Stops the search. |
+| `POST /api/v1/discovery/setup` | `{"kind", "host", "secrets"?: {"enphaseToken": "..."}, "anyway"?: false}`. Only a device in the latest results. Takes one reading, then saves the settings; answers `{"problem": ""}`, or the reason the reading failed (nothing saved). `anyway` saves without the reading. |
+| `POST /api/v1/discovery/move` | `{"id", "apply": true}` uses the new address after checking the serial number there again; `"apply": false` puts the notice away. Answers `{"problem": ""}`, or why the address wasn't changed. `400` for an `id` that isn't waiting. |
 
 ## Settings
 

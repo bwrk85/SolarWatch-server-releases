@@ -6,6 +6,14 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.3 (2026-12-28)
+
+- Air conditioners on your network are now found again if your router gives them a new address: AirTouch 5 and 4, iZone and Daikin. If the server controls or schedules yours, it asks first under Settings → Find devices. Find devices now recognises an AirTouch 4 the way AirTouch 4 announces itself. None of this has been tried on a real console yet. No change to your Docker stack is needed.
+- Find sensors on the broker, under Home Assistant (MQTT), lists the power sensors the server can see (hot water, pool pump, smart plugs) so you can add them without typing topics. Find broker looks for the broker itself. No change to your Docker stack is needed.
+- Help has a new page about Console mode, the Android app's new home screen for a tablet or wall panel. It is set on that device in the app; a server is highly recommended for it, and nothing about your Docker stack changes.
+- If your router gives a device a new address, the server now finds it again by its serial number. Inverters and Wall Connectors it only reads are updated by themselves; anything with a password, or a battery the server controls, asks you first under Settings → Find devices. FoxESS, GoodWe DT/ES and the GoodWe EV charger aren't followed. No change to your Docker stack is needed.
+- New Find devices button on the Settings page (and in the app): the server searches your home network for inverters, chargers and air conditioners, shows what it thinks each one is, and fills in the settings when you confirm. No change to your Docker stack is needed. Most kinds haven't been tried against real equipment yet, so check each result.
+
 ## 0.8.2 (2026-12-27)
 
 - Experimental: Fujitsu air conditioners that use the FGLair app work with the Air con page: choose Fujitsu under Settings → Air conditioning → Air conditioner and enter your FGLair email and password. (A Fujitsu that uses the anywAiR app works through Sensibo instead.) It signs in with the FGLair app's own codes, which Fujitsu could change, and hasn't been tried with a real account yet, so it has no schedules or automatic control.
