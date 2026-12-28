@@ -467,6 +467,11 @@ press changes it, and it has not yet been tried on real hardware. Where a GoodWe
 test started here switches a limit on briefly; if the server loses the inverter meanwhile, it keeps trying to switch
 it off, including after a restart, so keep the server running and able to reach the inverter.
 
+When the limit would hold back a discharge (selling, or a GoodWe's own discharge slot) the server warns, and if
+allowed raises it to the Grid export limit for that time, then puts it back (GoodWe hybrid with a confirmed unit,
+Huawei, Sigenergy). The inverter has no timer for this: if the server dies while the limit is raised, it stays
+raised until the server is running again. Stop the container normally so it can put it back.
+
 **Grid charging** lets the server charge the battery from the grid in the free
 windows the Battery plan picks, to your tariff's own minutes, and stops once a
 free daily allowance is nearly used up. It works with a GoodWe hybrid (ET, EH, BT,

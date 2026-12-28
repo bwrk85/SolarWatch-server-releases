@@ -6,6 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.4 (2026-12-28)
+
+- Help covers the choice of house designs in the Android app's Console mode. It only changes the console screen on that device: the web dashboard's House stays as it is, and nothing about your Docker stack changes.
+
+- You can give an air conditioner zone your own name: tap the zone's name on the Air con page, then Rename zone. Handy if your console cuts a name short, such as "Aimée" showing as "Aimé".
+- SolarWatch now warns you when your inverter's export limit would hold back a discharge. You can have it raise the limit for that time and put it back afterwards: ask each time, always or never (Settings → Installer → Export limit).
+- With another inverter set up, your main inverter's export limit can't be set below 5% of the other inverters' rating.
+- No change to your Docker stack is needed.
+
 ## 0.8.3 (2026-12-28)
 
 - Air conditioners on your network are now found again if your router gives them a new address: AirTouch 5 and 4, iZone and Daikin. If the server controls or schedules yours, it asks first under Settings → Find devices. Find devices now recognises an AirTouch 4 the way AirTouch 4 announces itself. None of this has been tried on a real console yet. No change to your Docker stack is needed.
