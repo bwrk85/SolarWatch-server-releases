@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.5 (2026-12-28)
+
+- The app now checks for server and app updates without using up GitHub's hourly limit, at most once every 6 hours (Check now still looks straight away).
+
 ## 0.8.4 (2026-12-28)
 
 - Help covers the choice of house designs in the Android app's Console mode. It only changes the console screen on that device: the web dashboard's House stays as it is, and nothing about your Docker stack changes.
