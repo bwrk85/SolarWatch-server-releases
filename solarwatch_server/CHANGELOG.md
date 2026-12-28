@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.6 (2026-12-28)
+
+- Server release to accommodate app updates.
+
 ## 0.8.5 (2026-12-28)
 
 - The app now checks for server and app updates without using up GitHub's hourly limit, at most once every 6 hours (Check now still looks straight away).
