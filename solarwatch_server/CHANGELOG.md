@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.8 (2026-12-29)
+
+- Air con faults now show on the Air con page, such as "Error LC" from an AirTouch 5, even while the air conditioner is off.
+
 ## 0.8.7 (2026-12-28)
 
 - Server release to accommodate app updates: the app now checks for updates every time it is opened or returned to, and every 6 hours.
