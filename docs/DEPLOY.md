@@ -645,7 +645,7 @@ consoles: if yours isn't followed, reserve its address in your router.
 ## Air conditioner: AirTouch, iZone, Daikin, Sensibo, ActronAir, LG, Mitsubishi or Fujitsu (optional)
 
 In **Settings → Air conditioning → Air conditioner**, switch it on, choose AirTouch 4, AirTouch 5, iZone, Daikin (BRP069) or Daikin AirBase (BRP15B61) and enter
-the console's, bridge's or adapter's IP address (give it a fixed address in your router). The server connects to it on TCP port 9005 (AirTouch 4: 9004; iZone and Daikin: 80) once a minute, reads it and hangs up. The
+the console's, bridge's or adapter's IP address (give it a fixed address in your router). The server connects to it on TCP port 9005 (AirTouch 4: 9004; iZone and Daikin: 80) once a minute (every 2 seconds for 10 seconds after something is switched or set), reads it and hangs up. The
 container only needs to reach your home network, so no new ports, volumes or variables. The **Air con** page
 (shown once an AirTouch is set up) reads it and sends what you tap there, with no installer password, and draws graphs from the readings the server has kept (`SW_SAMPLE_RETENTION_DAYS` limits how far back they are kept; the graphs show up to 30 days). Its schedules need the server to be running at their times (set `SW_TIMEZONE`, which they follow), and don't run on a restored or migrated server until the air conditioner has been turned on and off from the page there, so two servers never drive one console; `SW_WEB_READ_ONLY`
 stops the web page changing it. On its own the server only reads the

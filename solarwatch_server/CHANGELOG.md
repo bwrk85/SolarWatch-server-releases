@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.9 (2026-12-29)
+
+- After something is switched or set, the server and the Air con page check the air conditioner every 2 seconds for 10 seconds, so the result shows quickly, including a fault appearing or clearing.
+
 ## 0.8.8 (2026-12-29)
 
 - Air con faults now show on the Air con page, such as "Error LC" from an AirTouch 5, even while the air conditioner is off.
