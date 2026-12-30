@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.11 (2026-12-30)
+
+- Help: editing the server's Portainer setup from the app's Edit settings on a computer page.
+- Errors such as why the server can't reach Portainer now reach the app through Cloudflare, instead of a bare "Server error (HTTP 502)".
+- The app's update prompt only checks your stack when the new version adds something to it, tries twice, and says plainly when it couldn't check.
+
 ## 0.8.10 (2026-12-30)
 
 - Car page: tick Sent to fleet on an odometer reading once your fleet company has it. The Odometer card shows where your submissions are up to, and the CSV export has a Sent to fleet company column.

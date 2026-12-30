@@ -10,7 +10,7 @@ Conventions: times are epoch milliseconds (UTC); `from`/`to` also accept ISO
 times like `2026-12-11T00:00:00Z`. Days are ISO dates in the server's time
 zone. Power in watts, energy in kWh, money in dollars. Grid positive =
 importing, battery positive = discharging. Errors come back as
-`{"error": "plain words"}` with a 4xx/5xx status.
+`{"error": "plain words"}` with a 4xx/5xx status. When something the server relies on fails (Portainer, a plan register), the status is 424, not 502, because Cloudflare replaces the body of a 502 with its own page.
 
 ## Status
 

@@ -1111,6 +1111,7 @@ between Home Assistant and Portainer.
 | `https://solarwatch.../health` gives a Cloudflare error 502 | The tunnel can't reach the container: check the service URL in step 6, and that cloudflared is on the `solarwatch` network if you used the container name. |
 | The app gets a Cloudflare Access error | See the table at the end of step 7. |
 | Update server in the app says it can't reach Portainer (`Network error calling ...`) | Use your Docker host's address, not `localhost`, and the right port. On the Docker host, `docker exec solarwatch-server curl -k https://<its address>:9443/api/system/status` should answer. |
+| The app shows only `Server error (HTTP 502)` for an update or Portainer action | Server 0.8.10 or older behind Cloudflare: Cloudflare hides the reason. Point the app at the server's home address for a moment to see it, or update the stack in Portainer with **Re-pull image** on; newer servers send the reason through. |
 | Update server says `Portainer refused the access token` | The token was deleted or mistyped. Make a new one (Updating, step 1) and save it in the app. |
 | Update server says the image hadn't changed | The new image isn't on ghcr.io yet (the Build image run is still going or failed), or the stack's image isn't `:latest`. |
 | The web interface doesn't open or won't sign in | See [Web interface problems](#web-interface-problems). |
