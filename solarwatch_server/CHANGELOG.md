@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.10 (2026-12-30)
+
+- Car page: tick Sent to fleet on an odometer reading once your fleet company has it. The Odometer card shows where your submissions are up to, and the CSV export has a Sent to fleet company column.
+- You can go live with a bill target as soon as there are 7 full days of readings, without waiting for its 7-day dry run. Readings from before you chose a target count too.
+- The Battery plan card now says when your bill target isn't holding a sale back, and no longer says nothing is controlled while SolarWatch is controlling something.
+
 ## 0.8.9 (2026-12-29)
 
 - After something is switched or set, the server and the Air con page check the air conditioner every 2 seconds for 10 seconds, so the result shows quickly, including a fault appearing or clearing.
