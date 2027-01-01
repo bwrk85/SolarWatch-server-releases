@@ -6,6 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.12 (2027-01-01)
+
+- SolarEdge going offline (after a blackout, say) is now noticed: an alert tells you to restart it, its old figure is no longer counted as solar or home use, and the history is corrected for the time it was off.
+- The House view has a new house and sky: new pictures of the house for dawn, day, dusk and night, a new wall charger, inverter and battery that appear only when you have them set up, and a new sun, moon and Milky Way.
+- The House view now shows blood moons, solar eclipses and the International Space Station when they can be seen from your home, with their times.
+- Home Assistant add-on: fixed "Logs go to the console only" when **Log folder** is a folder under `/share`, including network storage added in Home Assistant.
+- The web Settings page no longer says "Settings were changed on another device" after you save your own changes.
+- Help and the setup guide explain what to do when updating fails with "Failed to parse server certificates".
+
 ## 0.8.11 (2026-12-30)
 
 - Help: editing the server's Portainer setup from the app's Edit settings on a computer page.

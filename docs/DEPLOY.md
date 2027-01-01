@@ -325,11 +325,20 @@ narrow screen it switches to a taller portrait picture with the cards over its
 top and bottom. The time of day follows the sun at the location saved in the
 app's settings (Settings > App > Sunrise and sunset): dawn from first light
 (the sun 6 degrees below the horizon) to sunrise, day until sunset, dusk until
-last light, then night, with the moon in its real phase and the car's lights
-and lamps on in the dark. It only shows what you have: without an EV charger the car, the wall charger, and the EV card and line are left out, and without a battery the wall battery, its card and its line are too. The location itself isn't sent to the browser, only
+last light, then night, with the Milky Way, the moon in its real phase and the car's lights
+and lamps on in the dark. It only shows what you have: without an EV charger the car, the wall charger, and the EV card and line are left out, and without a battery the battery under the inverter, its card and its line are too. The location itself isn't sent to the browser, only
 the time of day (`sky.phase`) and the moon's phase. Without a location, night
 is guessed from the solar output. It needs nothing extra in the stack: its
 pictures are inside the image.
+
+The House view also shows blood moons (total lunar eclipses), solar eclipses
+and the International Space Station when they can be seen from the saved
+location, with a label giving the times (in the server's time zone). Eclipses
+are worked out by the server itself. For the space station it downloads the
+orbit from CelesTrak (celestrak.org; free, no account) at most twice a day,
+keeps it in the data folder (`iss.tle`) and sends nothing about you, so the
+Docker host needs outbound HTTPS to `celestrak.org`; without it there is just
+no space station label.
 
 The server still asks Open-Meteo (open-meteo.com), a free service with no
 account or key, about every 20 minutes for the weather at the saved location,
@@ -975,7 +984,11 @@ folder are not moved; copy them across if you want them.
 tab to a folder under `/share`, such as `/share/solarwatch-logs`. Home
 Assistant's shared folder is visible from the Samba share and SSH add-ons, so
 you can read the logs from another computer. Leave it blank to keep them inside
-the add-on.
+the add-on. For a NAS or Windows share, add it under **Settings > System >
+Storage > Add network storage** with usage **Share** (its user name and
+password go there), then set Log folder to `/share/<its name>`. Network storage
+can only be written by root, so the add-on's server then keeps the right to
+ignore file permissions inside the add-on.
 
 ## Backups
 
@@ -1112,6 +1125,7 @@ between Home Assistant and Portainer.
 | The app gets a Cloudflare Access error | See the table at the end of step 7. |
 | Update server in the app says it can't reach Portainer (`Network error calling ...`) | Use your Docker host's address, not `localhost`, and the right port. On the Docker host, `docker exec solarwatch-server curl -k https://<its address>:9443/api/system/status` should answer. |
 | The app shows only `Server error (HTTP 502)` for an update or Portainer action | Server 0.8.10 or older behind Cloudflare: Cloudflare hides the reason. Point the app at the server's home address for a moment to see it, or update the stack in Portainer with **Re-pull image** on; newer servers send the reason through. |
+| Update server says `Failed to parse server certificates` | Portainer's certificate has a blank name, which the server can't read even with **Self-signed certificate** on. Make one with a name (`openssl req -x509 -newkey rsa:2048 -nodes -days 1825 -keyout portainer.key -out portainer.crt -subj "/CN=192.168.1.10" -addext "subjectAltName=IP:192.168.1.10"`, with Portainer's address) and upload it in Portainer under **Settings → General → SSL certificate**. Or, with both on one Docker host, run `docker network connect solarwatch portainer` and use `http://portainer:9000` with self-signed off (not with **Force HTTPS only**; repeat after recreating Portainer). |
 | Update server says `Portainer refused the access token` | The token was deleted or mistyped. Make a new one (Updating, step 1) and save it in the app. |
 | Update server says the image hadn't changed | The new image isn't on ghcr.io yet (the Build image run is still going or failed), or the stack's image isn't `:latest`. |
 | The web interface doesn't open or won't sign in | See [Web interface problems](#web-interface-problems). |

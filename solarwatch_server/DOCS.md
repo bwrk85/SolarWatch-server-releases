@@ -35,7 +35,8 @@ Apps > Install app**.
    - **Log folder** (optional): where the log files are saved. Leave it blank to
      keep them inside the add-on. To read them from another computer through the
      Samba share add-on, use a folder under `/share`, such as
-     `/share/solarwatch-logs`.
+     `/share/solarwatch-logs`. For a NAS or Windows share, see
+     [Logs on a network share](#logs-on-a-network-share).
    Press **Save**.
 5. On the **Info** tab, turn on **Show in sidebar** and press **Start**. The
    **Log** tab should say `SolarWatch server ... on port 8080` and
@@ -44,6 +45,31 @@ Apps > Install app**.
 
 If you leave a key empty, the add-on stops straight away and the Log tab says
 which one, with a suggestion.
+
+## Log folder
+
+**Log folder** on the Configuration tab takes a folder, such as
+`/share/solarwatch-logs`. Press **Save** and restart the add-on; the **Log**
+tab's start-up line shows the folder in use. To read the files from another
+computer, install the **Samba share** add-on and open the `share` folder. It
+asks for the user name and password set on the Samba share add-on's own
+Configuration tab.
+
+### Logs on a network share
+
+Log folder takes no `smb://` address or login. Let Home Assistant connect to
+the share instead:
+
+1. Open **Settings > System > Storage** and press **Add network storage**.
+2. Give it a name such as `logs`, set **Usage** to **Share**, and enter the
+   server, share name, user name and password.
+3. Set the add-on's **Log folder** to `/share/logs` (the name from step 2), or
+   a folder inside it, then **Save** and restart the add-on.
+
+Home Assistant connects network storage so that only its administrator (root)
+can write to it. In that case the add-on's server, which otherwise runs as an
+ordinary user, keeps the right to ignore file permissions inside the add-on,
+and the **Log** tab says so.
 
 ## Connecting the app
 
