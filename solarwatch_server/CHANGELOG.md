@@ -6,6 +6,15 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.14 (2027-01-02)
+
+- Searching for plans on the web Settings page now shows a "Finding your plans" animation until the results arrive.
+
+- Plan results show each plan's feed-in rate, free grid power and daily supply charge, and can be sorted by any of the three.
+- Browsing plans on the web Settings page now lists only the retailers that sell at your postcode.
+- Before picking a retailer you can choose whether you have a controlled load (plans without it are shown unless you do) and whether you want single rate or time of use plans.
+- The Overnight use card on the dashboard's Trends page now sits under the power chart.
+
 ## 0.8.13 (2027-01-02)
 
 - The dashboard's Trends page has a new Overnight use card, as in the app: what your home used, and what came out of the battery, between sunset and sunrise, for a day, 3 days, a week or a month.
