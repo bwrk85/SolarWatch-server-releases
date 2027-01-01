@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.17 (2027-01-02)
+
+- The spare solar test now waits up to five minutes for the battery to stop charging, and a failed test says what happened: solar, house use, battery and grid at each reading.
+- The server measures your battery's usable capacity at night, from the energy it gives while its charge level falls. The result is noted under Usable capacity in Settings, in kWh and money, with a button to use it, and the dashboard and app alert you if your setting is more than 10% out.
+
 ## 0.8.16 (2027-01-02)
 
 - Plan results on the web Settings page can be sorted by lowest grid purchase rates, and narrowed to Solar Sharer plans (those with free grid power) and/or plans with a solar feed-in rate.

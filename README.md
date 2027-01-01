@@ -51,6 +51,8 @@ In the app, **Settings → Installer → Back up server** (or the web interface'
 
 **Installer → Scheduled backups** (app or web interface) has the server back itself up every day, week or month, everything or settings only, keeping the newest few, in its data folder (`/data/server-backups`), your Google Drive or a Windows/NAS file share. Off until you switch it on. See [docs/DEPLOY.md](docs/DEPLOY.md#backups).
 
+The server measures your battery's usable capacity on quiet nights and notes it under **Settings → Energy and money → Battery and solar panels**, with a button to use it; you're alerted if your figure is more than 10% out.
+
 With a SolarEdge cloud sign-in, open SolarEdge alerts show on the dashboard, gaps are filled from SolarEdge's history and you can see how many of its requests are left. **Settings → Sunrise and sunset → Skip inverter cloud checks overnight** stops asking inverter clouds after dark where there's no battery.
 
 **Installer → Polling** (app or web interface) sets how often each source is read, for installers who want a local inverter read faster or a cloud service more gently. Every source has **Back to default**, so the usual pace never has to be remembered.
