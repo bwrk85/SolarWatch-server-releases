@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.13 (2027-01-02)
+
+- The dashboard's Trends page has a new Overnight use card, as in the app: what your home used, and what came out of the battery, between sunset and sunrise, for a day, 3 days, a week or a month.
+- Tap an air conditioner fault such as Error LC to see what the code means, for common Daikin and Samsung codes.
+
 ## 0.8.12 (2027-01-01)
 
 - SolarEdge going offline (after a blackout, say) is now noticed: an alert tells you to restart it, its old figure is no longer counted as solar or home use, and the history is corrected for the time it was off.
