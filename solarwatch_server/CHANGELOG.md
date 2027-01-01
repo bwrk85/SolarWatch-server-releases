@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.15 (2027-01-02)
+
+- Help explains what the app now shows while it updates the server and itself.
+- Plan searches on the web Settings page now start on time of use plans, and All retailers lists every matching plan at your postcode together.
+- The Finding your plans animation says what it is loading.
+
 ## 0.8.14 (2027-01-02)
 
 - Searching for plans on the web Settings page now shows a "Finding your plans" animation until the results arrive.
