@@ -6,6 +6,10 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.18 (2027-01-02)
+
+- The dashboard's Overnight use card now graphs the grid and EV charging too, shows where the battery's energy went (home, car or sold), and you can tap a name in its key to show or hide it.
+
 ## 0.8.17 (2027-01-02)
 
 - The spare solar test now waits up to five minutes for the battery to stop charging, and a failed test says what happened: solar, house use, battery and grid at each reading.
