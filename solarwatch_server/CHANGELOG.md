@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.16 (2027-01-02)
+
+- Plan results on the web Settings page can be sorted by lowest grid purchase rates, and narrowed to Solar Sharer plans (those with free grid power) and/or plans with a solar feed-in rate.
+- Entering your postcode scrolls it to the top of the screen.
+
 ## 0.8.15 (2027-01-02)
 
 - Help explains what the app now shows while it updates the server and itself.
