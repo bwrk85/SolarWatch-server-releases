@@ -6,6 +6,11 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.20 (2027-01-02)
+
+- Compare plans now shows the name of the plan you picked, not just the retailer. Pick the plan again to add the name to one chosen earlier.
+- The dashboard's Compare plans card can find the best plans at your postcode: it works out what the biggest solar feed-in offers could have made from your own readings and puts them in order.
+
 ## 0.8.19 (2027-01-02)
 
 - If you share usage or debug data with the developer, the server now also shares how it is set up (such as battery size and measured capacity, reserve, export limit, rates, bill target and automatic controls) and the battery plan it worked out.
