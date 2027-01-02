@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.22 (2027-01-02)
+
+- Finding the best plans is several times faster: plans are now worked out side by side on all processor cores.
+- The app now has this server do the work of finding the best plans.
+- My saved plans, on the Settings page and shared with the app: every plan you pick as yours is kept, along with the rates you had before it, so you can go back to your own with one tap.
+
 ## 0.8.21 (2027-01-02)
 
 - Find the best plans can now estimate summer, autumn, winter, spring or a whole year, using last year's weather at your home. You can set how much your home uses in each season, in kWh a day or as a percentage; it starts with a guess.
