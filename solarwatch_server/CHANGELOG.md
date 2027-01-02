@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.19 (2027-01-02)
+
+- If you share usage or debug data with the developer, the server now also shares how it is set up (such as battery size and measured capacity, reserve, export limit, rates, bill target and automatic controls) and the battery plan it worked out.
+- The web Compare plans card can show a best case: what each plan could have made with the battery and car run to suit it, and on a single day what to do and when.
+- New optional settings for it: battery wear cost and grid import limit.
+
 ## 0.8.18 (2027-01-02)
 
 - The dashboard's Overnight use card now graphs the grid and EV charging too, shows where the battery's energy went (home, car or sold), and you can tap a name in its key to show or hide it.
