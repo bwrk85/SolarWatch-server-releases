@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.21 (2027-01-02)
+
+- Find the best plans can now estimate summer, autumn, winter, spring or a whole year, using last year's weather at your home. You can set how much your home uses in each season, in kWh a day or as a percentage; it starts with a guess.
+- The best plans search now also looks at the plans with the most free grid power, not only the biggest feed-in offers.
+- Finding the best plans can now be limited to the retailers you tick, such as only Origin Energy, COVAU and Red Energy.
+
 ## 0.8.20 (2027-01-02)
 
 - Compare plans now shows the name of the plan you picked, not just the retailer. Pick the plan again to add the name to one chosen earlier.
