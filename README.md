@@ -5,6 +5,7 @@ The SolarWatch server is the optional, always-on half of the [SolarWatch app](ht
 You don't need it to use the app. It helps if you want:
 
 - history with no gaps when your phone is off or away,
+- your SolarEdge's history from before SolarWatch, imported when you ask and removable again,
 - local inverters (Modbus on your home Wi-Fi) that keep working while you're out,
 - chargers that report over OCPP, which only the server can receive.
 - SolarWatch on an **iPhone, iPad** or any browser, with no app needed: a password-protected web interface with the same House view (which also shows blood moons, solar eclipses and the International Space Station when they can be seen from your home), graphs (with what was used overnight, from sunset to sunrise), Help and **Settings** as the app, which you can add to your home screen and open like an app, and which can show a QR code to connect the Android app on a phone or wall console without typing,

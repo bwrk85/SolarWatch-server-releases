@@ -6,6 +6,12 @@ number. Keep entries short and written for the person running the server.
 
 ## Unreleased
 
+## 0.8.23 (2027-01-02)
+
+- The best plans, the season estimates and the Battery plan are now worked out again by themselves when you change your battery, solar or rate settings.
+- History from before SolarWatch can be imported from your SolarEdge, from Settings → Energy and money → System changes and history (or from the app). You see the totals first, and each import can be removed again. It uses your mySolarEdge login, not your monthly API requests. Not yet tried against a real account.
+- Note when you added panels, a battery or a new inverter; the dashboard says when a period reaches back before a change.
+
 ## 0.8.22 (2027-01-02)
 
 - Finding the best plans is several times faster: plans are now worked out side by side on all processor cores.
